@@ -1,0 +1,76 @@
+@{
+    ViewData["Title"] = "Public Reports";
+}
+
+<div class="container py-5">
+    <a asp-controller="Home" asp-action="ResidentHub" class="btn btn-light border rounded-pill px-4 mb-4 shadow-sm">
+        <i class="bi bi-arrow-left me-2"></i> Back to Portal
+    </a>
+    <div class="bi-header mb-5">
+        <div class="bi-title-group">
+            <h1 class="display-5 fw-800">Public Reports</h1>
+            <p><i class="bi bi-bar-chart-fill me-2 text-success"></i> Transparency in resource and operation reporting</p>
+        </div>
+    </div>
+
+    <!-- Stats Summary -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="premium-card text-center">
+                <div class="text-muted small fw-bold text-uppercase mb-2">Projects Completed</div>
+                <h2 class="fw-800 text-success">14</h2>
+                <div class="small text-muted mt-2">Fiscal Year 2026</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="premium-card text-center">
+                <div class="text-muted small fw-bold text-uppercase mb-2">Ongoing Initiatives</div>
+                <h2 class="fw-800 text-primary">5</h2>
+                <div class="small text-muted mt-2">Currently in progress</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="premium-card text-center">
+                <div class="text-muted small fw-bold text-uppercase mb-2">Transparency Score</div>
+                <h2 class="fw-800 text-warning">A+</h2>
+                <div class="small text-muted mt-2">Verified community rating</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="premium-card">
+        <h4 class="fw-bold mb-4">Resource Allocation Overview</h4>
+        <div class="table-responsive">
+            <table class="premium-table">
+                <thead>
+                    <tr>
+                        <th>Sector</th>
+                        <th>Project Name</th>
+                        <th>Status</th>
+                        <th>Completion</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-bold">Infrastructure</td>
+                        <td>Zone 3 Drainage Repair</td>
+                        <td><span class="badge bg-success bg-opacity-10 text-success px-3 py-1 rounded-pill">COMPLETED</span></td>
+                        <td>100%</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold">Health</td>
+                        <td>Barangay Health Kit Distro</td>
+                        <td><span class="badge bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-pill">ONGOING</span></td>
+                        <td>75%</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold">Safety</td>
+                        <td>CCTV Network Upgrade</td>
+                        <td><span class="badge bg-warning bg-opacity-10 text-warning px-3 py-1 rounded-pill">PLANNED</span></td>
+                        <td>15%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

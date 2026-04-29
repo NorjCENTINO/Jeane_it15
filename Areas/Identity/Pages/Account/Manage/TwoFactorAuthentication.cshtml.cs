@@ -8,9 +8,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
-using Latog_Final_project.Models;
+using Safe_Final_Project.Models;
 
-namespace Latog_Final_project.Areas.Identity.Pages.Account.Manage
+namespace Safe_Final_Project.Areas.Identity.Pages.Account.Manage
 {
     public class TwoFactorAuthenticationModel : PageModel
     {

@@ -1,15 +1,15 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
-using Latog_Final_project.Models;
+using Safe_Final_Project.Models;
 using System;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Latog_Final_project.Data
+namespace Safe_Final_Project.Data
 {
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
@@ -30,42 +30,53 @@ namespace Latog_Final_project.Data
         public DbSet<Invoice> Invoices { get; set; }
         public DbSet<AccountRequest> AccountRequests { get; set; }
         public DbSet<Budget> Budgets { get; set; }
+        public DbSet<RiskRecord> RiskRecords { get; set; }
+        public DbSet<ComplianceRecord> ComplianceRecords { get; set; }
+        public DbSet<IncidentReport> IncidentReports { get; set; }
+        public DbSet<BarangayPolicy> BarangayPolicies { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
-        {
-            base.OnModelCreating(builder);
+{
+    base.OnModelCreating(builder);
 
-            // ✅ MULTI-TENANCY: Global Query Filters
-            // These filters automatically exclude data from other branches for non-admin users.
-            // Note: In a real app, you'd get the CurrentBranchId from a service.
-            // For now, we define the schema; filtering will be handled in Controllers or via a BaseController.
+    // ==========================================
+    // ✅ FIX: MULTIPLE CASCADE PATHS (THE ERROR)
+    // ==========================================
+    // This stops SQL Server from getting confused when a Branch is deleted.
+    builder.Entity<Invoice>()
+        .HasOne(i => i.Branch)
+        .WithMany()
+        .HasForeignKey(i => i.BranchId)
+        .OnDelete(DeleteBehavior.NoAction); // 👈 This is the key fix
 
-            // ✅ FIX DECIMAL WARNINGS
-            builder.Entity<ResourceRequest>()
-                .Property(r => r.TotalAmount)
-                .HasPrecision(18, 2);
+    // ==========================================
+    // ✅ FIX DECIMAL WARNINGS (YOUR EXISTING CODE)
+    // ==========================================
+    builder.Entity<ResourceRequest>()
+        .Property(r => r.TotalAmount)
+        .HasPrecision(18, 2);
 
-            builder.Entity<Invoice>()
-                .Property(i => i.TotalAmount)
-                .HasPrecision(18, 2);
+    builder.Entity<Invoice>()
+        .Property(i => i.TotalAmount)
+        .HasPrecision(18, 2);
 
-            builder.Entity<Invoice>()
-                .Property(i => i.AmountPaid)
-                .HasPrecision(18, 2);
+    builder.Entity<Invoice>()
+        .Property(i => i.AmountPaid)
+        .HasPrecision(18, 2);
 
-            builder.Entity<Budget>()
-                .Property(b => b.MonthlyLimit)
-                .HasPrecision(10, 2);
+    builder.Entity<Budget>()
+        .Property(b => b.MonthlyLimit)
+        .HasPrecision(10, 2);
 
-            builder.Entity<Budget>()
-                .Property(b => b.CurrentSpending)
-                .HasPrecision(10, 2);
+    builder.Entity<Budget>()
+        .Property(b => b.CurrentSpending)
+        .HasPrecision(10, 2);
 
+    builder.Entity<ResourceRequest>()
+        .Property(r => r.EstimatedAmount)
+        .HasPrecision(10, 2);
+}
 
-            builder.Entity<ResourceRequest>()
-                .Property(r => r.EstimatedAmount)
-                .HasPrecision(10, 2);
-        }
 
         // =============================================
         // ✅ AUTO-TRACKING: SaveChangesAsync Override
@@ -187,6 +198,10 @@ namespace Latog_Final_project.Data
                 "ApplicationUser" => "User Account",
                 "Branch" => "Branch Management",
                 "Budget" => "Budget Management",
+                "RiskRecord" => "Operational Oversight",
+                "ComplianceRecord" => "Operational Oversight",
+                "IncidentReport" => "Operational Oversight",
+                "BarangayPolicy" => "Policy Governance",
                 _ => "General"
 
             };

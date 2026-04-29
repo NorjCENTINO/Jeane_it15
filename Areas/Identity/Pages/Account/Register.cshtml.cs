@@ -1,6 +1,6 @@
-﻿using Latog_Final_project.Data;
-using Latog_Final_project.Models;
-using Latog_Final_project.Services;
+﻿using Safe_Final_Project.Data;
+using Safe_Final_Project.Models;
+using Safe_Final_Project.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -14,7 +14,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Latog_Final_project.Areas.Identity.Pages.Account
+namespace Safe_Final_Project.Areas.Identity.Pages.Account
 {
     [Authorize(Roles = "Chairman")]
     public class RegisterModel : PageModel
@@ -129,7 +129,7 @@ namespace Latog_Final_project.Areas.Identity.Pages.Account
             {
                 var htmlBody = $@"
                     <div style='font-family: Arial, sans-serif; max-width: 500px; margin: auto; padding: 20px;'>
-                        <div style='background: linear-gradient(135deg, #f4c430, #ffd95a); padding: 20px; border-radius: 12px 12px 0 0; text-align: center;'>
+                        <div style='background: linear-gradient(135deg, #9ECAE1, #0052a2); padding: 20px; border-radius: 12px 12px 0 0; text-align: center;'>
                             <h2 style='margin: 0; color: #333;'>🎉 Welcome to IRP System</h2>
                         </div>
                         <div style='background: #fff; padding: 24px; border: 1px solid #eee; border-radius: 0 0 12px 12px;'>
@@ -137,7 +137,7 @@ namespace Latog_Final_project.Areas.Identity.Pages.Account
                             <p>An account has been created for you by the Chairman. You have been assigned the role of <strong>{role}</strong>.</p>
                             <p>Click the button below to set your password and activate your account:</p>
                             <div style='text-align: center; margin: 24px 0;'>
-                                <a href='{callbackUrl}' style='background: #f4c430; color: #000; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;'>
+                                <a href='{callbackUrl}' style='background: #9ECAE1; color: #000; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;'>
                                     Set Your Password
                                 </a>
                             </div>

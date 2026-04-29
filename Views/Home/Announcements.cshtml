@@ -1,0 +1,55 @@
+@{
+    ViewData["Title"] = "Barangay Announcements";
+}
+
+<div class="container py-5">
+    <a asp-controller="Home" asp-action="ResidentHub" class="btn btn-light border rounded-pill px-4 mb-4 shadow-sm">
+        <i class="bi bi-arrow-left me-2"></i> Back to Portal
+    </a>
+    <div class="bi-header mb-5">
+        <div class="bi-title-group">
+            <h1 class="display-5 fw-800">Announcements</h1>
+            <p><i class="bi bi-megaphone-fill me-2 text-warning"></i> Staying informed with latest community news</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main News -->
+        <div class="col-lg-8">
+            <div class="premium-card mb-4 bg-primary text-white border-0 shadow-lg">
+                <div class="badge bg-warning text-dark mb-3">URGENT</div>
+                <h2 class="fw-bold mb-3">Community Feeding Program</h2>
+                <p class="opacity-75 mb-4">We are hosting a community-wide feeding program this coming Saturday at the Barangay Hall. All residents are invited to participate.</p>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="small fw-bold"><i class="bi bi-calendar-event"></i> April 29, 2026</div>
+                    <div class="small fw-bold"><i class="bi bi-clock"></i> 8:00 AM - 12:00 PM</div>
+                </div>
+            </div>
+
+            <div class="premium-card">
+                <h4 class="fw-bold mb-3">Annual Barangay Assembly</h4>
+                <p class="text-muted small">Join us for the 2026 State of the Barangay Address. We will discuss the budget allocation, upcoming projects, and community concerns.</p>
+                <div class="text-primary fw-bold small"><i class="bi bi-calendar"></i> May 15, 2026</div>
+            </div>
+        </div>
+
+        <!-- Sidebar / Recent -->
+        <div class="col-lg-4">
+            <h5 class="fw-bold mb-4">Quick Updates</h5>
+            <div class="list-group list-group-flush border rounded-4 bg-white shadow-sm overflow-hidden">
+                <div class="list-group-item p-3">
+                    <div class="small fw-bold text-primary mb-1">Health Advisory</div>
+                    <div class="small text-muted">Free flu vaccine shots at the Health Center starting Monday.</div>
+                </div>
+                <div class="list-group-item p-3">
+                    <div class="small fw-bold text-success mb-1">Maintenance</div>
+                    <div class="small text-muted">Street light repair in Zone 4 completed.</div>
+                </div>
+                <div class="list-group-item p-3">
+                    <div class="small fw-bold text-danger mb-1">Holiday Notice</div>
+                    <div class="small text-muted">Barangay Hall will be closed on May 1st (Labor Day).</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

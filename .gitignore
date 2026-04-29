@@ -24,3 +24,5 @@ errors_latest.txt
 scaffoldingReadMe.txt
 assign_users.sql
 migrate.sql
+node_modules/
+.env

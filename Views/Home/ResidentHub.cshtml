@@ -1,0 +1,87 @@
+@{
+    ViewData["Title"] = "Resident Portal";
+}
+
+<div class="container py-5">
+    <div class="bi-header mb-5 text-center d-flex flex-column align-items-center">
+        <div class="logo-circle mb-4" style="width: 150px; height: 150px; padding: 20px; box-shadow: var(--premium-shadow); background: #fff; border-radius: 50%;">
+             <img src="~/images/safe_logo_final.png" alt="Safe Logo" style="max-width: 100%; height: auto;" />
+        </div>
+        <div class="bi-title-group">
+            <h1 class="display-4 fw-800 text-primary font-serif">Public Portal</h1>
+            <p class="text-muted"><i class="bi bi-geo-alt-fill me-2 text-primary"></i> Barangay Resource Planning & Unified Access Hub</p>
+        </div>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        <!-- POLICIES -->
+        <div class="col-md-4">
+            <a asp-controller="Home" asp-action="Policies" class="text-decoration-none">
+                <div class="premium-card h-100 text-center hover-lift">
+                    <div class="p-4 rounded-circle bg-primary bg-opacity-10 text-primary d-inline-block mb-3 shadow-sm">
+                        <i class="bi bi-journal-text fs-1"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">Policies</h3>
+                    <p class="text-muted small">View official barangay ordinances, guidelines, and community protocols.</p>
+                    <div class="btn btn-outline-primary rounded-pill px-4 mt-2">Explore</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- ANNOUNCEMENTS -->
+        <div class="col-md-4">
+            <a asp-controller="Home" asp-action="Announcements" class="text-decoration-none">
+                <div class="premium-card h-100 text-center hover-lift">
+                    <div class="p-4 rounded-circle bg-warning bg-opacity-10 text-warning d-inline-block mb-3 shadow-sm">
+                        <i class="bi bi-megaphone fs-1"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">Announcements</h3>
+                    <p class="text-muted small">Stay updated with the latest community news, events, and urgent alerts.</p>
+                    <div class="btn btn-outline-warning rounded-pill px-4 mt-2">View Updates</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- REPORTS -->
+        <div class="col-md-4">
+            <a asp-controller="Home" asp-action="PublicReports" class="text-decoration-none">
+                <div class="premium-card h-100 text-center hover-lift">
+                    <div class="p-4 rounded-circle bg-success bg-opacity-10 text-success d-inline-block mb-3 shadow-sm">
+                        <i class="bi bi-bar-chart-line fs-1"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">Public Reports</h3>
+                    <p class="text-muted small">Access transparency dashboards regarding budget allocation and project status.</p>
+                    <div class="btn btn-outline-success rounded-pill px-4 mt-2">View Data</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- FOOTER INFO -->
+    <div class="mt-5 text-center">
+        <p class="text-muted small fw-bold">Residents do not need an account to browse these modules.</p>
+        <div class="d-flex justify-content-center gap-3">
+             <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-premium rounded-pill px-4 shadow-sm">
+                <i class="bi bi-shield-lock me-2"></i> Staff Hub Login
+            </a>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-light border rounded-pill px-4">
+                <i class="bi bi-arrow-left me-2"></i> Back to Landing
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-lift {
+        transition: all 0.3s ease;
+        border: 2px solid transparent !important;
+    }
+    .hover-lift:hover {
+        transform: translateY(-10px);
+        border-color: var(--premium-accent) !important;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1) !important;
+    }
+    .font-serif {
+        font-family: 'Playfair Display', serif;
+    }
+</style>

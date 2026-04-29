@@ -1,5 +1,5 @@
-using Latog_Final_project.Data;
-using Latog_Final_project.Models;
+using Safe_Final_Project.Data;
+using Safe_Final_Project.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +12,7 @@ using System.Linq;
 
 using System.Threading.Tasks;
 
-namespace Latog_Final_project.Areas.Identity.Pages.Account
+namespace Safe_Final_Project.Areas.Identity.Pages.Account
 {
     public class LoginModel : PageModel
     {

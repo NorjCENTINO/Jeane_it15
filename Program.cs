@@ -1,6 +1,6 @@
-using Latog_Final_project.Data;
-using Latog_Final_project.Models;
-using Latog_Final_project.Services;
+using Safe_Final_Project.Data;
+using Safe_Final_Project.Models;
+using Safe_Final_Project.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Infrastructure;

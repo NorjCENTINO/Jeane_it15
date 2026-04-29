@@ -1,4 +1,4 @@
-@model Latog_Final_project.Models.ResourceRequestViewModel
+@model Safe_Final_Project.Models.ResourceRequestViewModel
 
 <div class="table-responsive">
     <table class="table custom-table">
@@ -41,7 +41,7 @@
                                     <option value="">-- Select Budget --</option>
                                     @if (ViewBag.Categories != null)
                                     {
-                                        foreach (var cat in (List<Latog_Final_project.Models.Budget>)ViewBag.Categories)
+                                        foreach (var cat in (List<Safe_Final_Project.Models.Budget>)ViewBag.Categories)
                                         {
                                             <option value="@cat.CategoryName">@cat.CategoryName</option>
                                         }

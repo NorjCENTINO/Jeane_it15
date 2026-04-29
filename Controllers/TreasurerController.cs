@@ -6,12 +6,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
-using Latog_Final_project.Data;
-using Latog_Final_project.Models;
-using Latog_Final_project.Services;
+using Safe_Final_Project.Data;
+using Safe_Final_Project.Models;
+using Safe_Final_Project.Services;
 
 
-namespace Latog_Final_project.Controllers
+namespace Safe_Final_Project.Controllers
 {
     [Authorize(Roles = "Treasurer,Chairman")]
     public class TreasurerController : Controller

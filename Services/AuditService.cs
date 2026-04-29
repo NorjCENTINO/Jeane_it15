@@ -2,10 +2,10 @@
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
-using Latog_Final_project.Data;
-using Latog_Final_project.Models;
+using Safe_Final_Project.Data;
+using Safe_Final_Project.Models;
 
-namespace Latog_Final_project.Services
+namespace Safe_Final_Project.Services
 {
     // ================================
     // INTERFACE

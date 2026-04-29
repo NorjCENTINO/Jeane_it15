@@ -1,4 +1,4 @@
-namespace Latog_Final_project.Models
+namespace Safe_Final_Project.Models
 {
     public class ProcurementReportViewModel
     {

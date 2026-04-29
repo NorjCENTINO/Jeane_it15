@@ -11,10 +11,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
-using Latog_Final_project.Models;
+using Safe_Final_Project.Models;
 
 
-namespace Latog_Final_project.Areas.Identity.Pages.Account
+namespace Safe_Final_Project.Areas.Identity.Pages.Account
 {
     public class ResetPasswordModel : PageModel
     {

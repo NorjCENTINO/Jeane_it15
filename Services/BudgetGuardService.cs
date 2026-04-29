@@ -1,8 +1,8 @@
 using System.Threading.Tasks;
-using Latog_Final_project.Data;
+using Safe_Final_Project.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Latog_Final_project.Services
+namespace Safe_Final_Project.Services
 {
     public interface IBudgetGuardService
     {

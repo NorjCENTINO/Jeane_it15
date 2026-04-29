@@ -1,0 +1,60 @@
+@{
+    ViewData["Title"] = "Barangay Policies";
+}
+
+<div class="container py-5">
+    <a asp-controller="Home" asp-action="ResidentHub" class="btn btn-light border rounded-pill px-4 mb-4 shadow-sm">
+        <i class="bi bi-arrow-left me-2"></i> Back to Portal
+    </a>
+    <div class="bi-header mb-5">
+        <div class="bi-title-group">
+            <h1 class="display-5 fw-800">Barangay Policies</h1>
+            <p><i class="bi bi-journal-check me-2 text-primary"></i> Official guidelines and community protocols</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="premium-card h-100">
+                <div class="p-3 rounded-4 bg-primary bg-opacity-10 text-primary d-inline-block mb-3">
+                    <i class="bi bi-pigeon fs-3"></i>
+                </div>
+                <h4 class="fw-bold">Peace & Order</h4>
+                <p class="text-muted small">Guidelines regarding community safety, noise control, and dispute resolution within the barangay.</p>
+                <hr>
+                <div class="text-primary fw-bold small">Latest Update: Jan 2026</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="premium-card h-100">
+                <div class="p-3 rounded-4 bg-success bg-opacity-10 text-success d-inline-block mb-3">
+                    <i class="bi bi-recycle fs-3"></i>
+                </div>
+                <h4 class="fw-bold">Waste Management</h4>
+                <p class="text-muted small">Schedule for garbage collection and protocols for segregating household and community waste.</p>
+                <hr>
+                <div class="text-success fw-bold small">Latest Update: Feb 2026</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="premium-card h-100">
+                <div class="p-3 rounded-4 bg-warning bg-opacity-10 text-warning d-inline-block mb-3">
+                    <i class="bi bi-building fs-3"></i>
+                </div>
+                <h4 class="fw-bold">Permits & Clearances</h4>
+                <p class="text-muted small">Standard operating procedures for acquiring barangay clearances and various local permits.</p>
+                <hr>
+                <div class="text-warning fw-bold small">Latest Update: Mar 2026</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5 p-5 bg-white border border-2 rounded-4 shadow-sm">
+        <h3 class="fw-bold mb-4 font-serif">Community Charter</h3>
+        <p class="lh-lg text-muted">
+            Our barangay is committed to providing transparent and efficient service to all residents. 
+            All policies are enacted through the Barangay Council and are intended to ensure a harmonious environment for every family. 
+            For specific inquiries regarding these policies, please visit the Barangay Hub during office hours.
+        </p>
+    </div>
+</div>

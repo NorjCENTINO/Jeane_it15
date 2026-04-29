@@ -1,15 +1,15 @@
 using System.Diagnostics;
 using System.Threading.Tasks;
 using System.Linq;
-using Latog_Final_project.Models;
-using Latog_Final_project.Data;
-using Latog_Final_project.Services;
+using Safe_Final_Project.Models;
+using Safe_Final_Project.Data;
+using Safe_Final_Project.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespace Latog_Final_project.Controllers
+namespace Safe_Final_Project.Controllers
 {
     public class HomeController : Controller
     {
@@ -33,6 +33,30 @@ namespace Latog_Final_project.Controllers
         // PUBLIC HOME PAGE
         [AllowAnonymous]
         public IActionResult Index()
+        {
+            return View();
+        }
+
+        [AllowAnonymous]
+        public IActionResult ResidentHub()
+        {
+            return View();
+        }
+
+        [AllowAnonymous]
+        public IActionResult Policies()
+        {
+            return View();
+        }
+
+        [AllowAnonymous]
+        public IActionResult Announcements()
+        {
+            return View();
+        }
+
+        [AllowAnonymous]
+        public IActionResult PublicReports()
         {
             return View();
         }

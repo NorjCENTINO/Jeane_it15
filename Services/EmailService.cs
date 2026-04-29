@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
-using Latog_Final_project.Models;
+using Safe_Final_Project.Models;
 
-namespace Latog_Final_project.Services
+namespace Safe_Final_Project.Services
 {
     // ================================
     // INTERFACE

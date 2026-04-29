@@ -13,8 +13,8 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
-using Latog_Final_project.Models;
-namespace Latog_Final_project.Areas.Identity.Pages.Account
+using Safe_Final_Project.Models;
+namespace Safe_Final_Project.Areas.Identity.Pages.Account
 {
     public class ForgotPasswordModel : PageModel
     {

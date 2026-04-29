@@ -1,14 +1,16 @@
-﻿using System;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Safe_Final_Project.Data;
+using Safe_Final_Project.Models;
+using Safe_Final_Project.Services;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Latog_Final_project.Data;
-using Latog_Final_project.Models;
-using Latog_Final_project.Services;
 
-namespace Latog_Final_project.Controllers
+namespace Safe_Final_Project.Controllers
 {
     [Authorize(Roles = "Chairman")]
     public class ChairmanController : Controller
@@ -16,19 +18,28 @@ namespace Latog_Final_project.Controllers
         private readonly ApplicationDbContext _context;
         private readonly IAuditService _auditService;
         private readonly IBranchService _branchService;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly RoleManager<IdentityRole> _roleManager;
 
-        public ChairmanController(ApplicationDbContext context, IAuditService auditService, IBranchService branchService)
+        public ChairmanController(
+            ApplicationDbContext context, 
+            IAuditService auditService, 
+            IBranchService branchService,
+            UserManager<ApplicationUser> userManager,
+            RoleManager<IdentityRole> roleManager)
         {
             _context = context;
             _auditService = auditService;
             _branchService = branchService;
+            _userManager = userManager;
+            _roleManager = roleManager;
         }
 
 
         // ===============================
         // ✅ DASHBOARD (CARD STYLE)
         // ===============================
-        public IActionResult Index(DateTime? startDate = null, DateTime? endDate = null)
+        public async Task<IActionResult> Index(DateTime? startDate = null, DateTime? endDate = null)
         {
             var branchId = _branchService.GetCurrentBranchId();
             
@@ -49,8 +60,7 @@ namespace Latog_Final_project.Controllers
             var allRequests = requestQuery.ToList();
             var allInvoices = invoiceQuery.ToList();
 
-
-            var model = new Latog_Final_project.Models.ProcurementReportViewModel
+            var procurementSummary = new Safe_Final_Project.Models.ProcurementReportViewModel
             {
                 StartDate = startDate,
                 EndDate = endDate,
@@ -62,7 +72,6 @@ namespace Latog_Final_project.Controllers
                 PaidInvoices = allInvoices.Count(i => i.PaymentStatus == "Paid"),
                 UnpaidInvoices = allInvoices.Count(i => i.PaymentStatus == "Unpaid"),
 
-                // 💎 BI DATA CALCULATIONS
                 SpendingByCategory = allRequests
                     .Where(r => !string.IsNullOrEmpty(r.Category))
                     .GroupBy(r => r.Category)
@@ -92,7 +101,7 @@ namespace Latog_Final_project.Controllers
                             Label = $"{System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedMonthName(g.Key.Month)} {g.Key.Year}",
                             Value = g.Sum(i => i.TotalAmount)
                         })
-                        .OrderBy(d => d.Label) // Note: This might need better sorting for multi-year but fine for current year
+                        .OrderBy(d => d.Label)
                         .Take(12)
                         .ToList(),
 
@@ -110,15 +119,30 @@ namespace Latog_Final_project.Controllers
                     .ToList()
             };
 
+            // ✅ CHAIRMAN DASHBOARD MODEL
+            var dashboardModel = new ChairmanDashboardViewModel
+            {
+                ProcurementSummary = procurementSummary,
+                TotalStaff = await _userManager.Users.CountAsync(u => u.BranchId == branchId),
+                ActiveRisks = await _context.RiskRecords.CountAsync(r => r.BranchId == branchId && r.Level != "Low"),
+                OpenIncidents = await _context.IncidentReports.CountAsync(i => i.BranchId == branchId && i.Status != "Resolved" && i.Status != "Closed"),
+                PendingCompliance = await _context.ComplianceRecords.CountAsync(c => c.BranchId == branchId && c.Status != "Compliant"),
+                TotalPolicies = await _context.BarangayPolicies.CountAsync(p => p.BranchId == branchId && p.IsActive),
+                
+                RecentRisks = await _context.RiskRecords.Where(r => r.BranchId == branchId).OrderByDescending(r => r.LastAssessment).Take(5).ToListAsync(),
+                RecentIncidents = await _context.IncidentReports.Where(i => i.BranchId == branchId).OrderByDescending(i => i.ReportedDate).Take(5).ToListAsync(),
+                RecentPolicies = await _context.BarangayPolicies.Where(p => p.BranchId == branchId).OrderByDescending(p => p.CreatedDate).Take(5).ToListAsync()
+            };
+
             ViewBag.StartDate = startDate?.ToString("yyyy-MM-dd");
             ViewBag.EndDate = endDate?.ToString("yyyy-MM-dd");
 
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
             {
-                return Json(model);
+                return Json(dashboardModel);
             }
 
-            return View(model);
+            return View(dashboardModel);
         }
 
         // ===============================
@@ -281,7 +305,7 @@ namespace Latog_Final_project.Controllers
                 .Where(i => i.BranchId == branchId).ToList();
 
 
-            var model = new Latog_Final_project.Models.ProcurementReportViewModel
+            var model = new Safe_Final_Project.Models.ProcurementReportViewModel
             {
                 TotalRequests = allRequests.Count,
                 ApprovedRequests = allRequests.Count(r => r.Status == "Approved" || r.Status == "ToReceive" || r.Status == "Partially Received" || r.Status == "Completed"),
@@ -400,14 +424,150 @@ namespace Latog_Final_project.Controllers
             return View(model);
         }
 
-        // 💰 VIEW BUDGETS (READ-ONLY)
-        public async Task<IActionResult> Budgets()
+        // ===============================
+        // 👥 PERSONNEL MANAGEMENT
+        // ===============================
+        public async Task<IActionResult> Personnel()
         {
             var branchId = _branchService.GetCurrentBranchId();
-            var budgets = await _context.Budgets
-                .Where(b => b.BranchId == branchId)
+            var staff = await _userManager.Users
+                .Where(u => u.BranchId == branchId)
                 .ToListAsync();
-            return View(budgets);
+
+            var staffWithRoles = new List<UserWithRoleViewModel>();
+            foreach (var user in staff)
+            {
+                var roles = await _userManager.GetRolesAsync(user);
+                if (roles.Contains("Staff")) // Only show those with Staff role
+                {
+                    staffWithRoles.Add(new UserWithRoleViewModel
+                    {
+                        User = user,
+                        Role = "Staff"
+                    });
+                }
+            }
+            return View(staffWithRoles);
+        }
+
+        // ===============================
+        // 🛡️ RISK MANAGEMENT
+        // ===============================
+        public async Task<IActionResult> Risks()
+        {
+            var branchId = _branchService.GetCurrentBranchId();
+            var risks = await _context.RiskRecords
+                .Where(r => r.BranchId == branchId)
+                .OrderByDescending(r => r.Level)
+                .ToListAsync();
+            return View(risks);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateRisk(RiskRecord risk)
+        {
+            if (ModelState.IsValid)
+            {
+                risk.BranchId = _branchService.GetCurrentBranchId();
+                _context.RiskRecords.Add(risk);
+                await _context.SaveChangesAsync();
+                await _auditService.LogAsync("Create", "Operational Oversight", "RiskRecord", risk.Id.ToString(), $"New risk record created: {risk.Title}");
+                return RedirectToAction(nameof(Risks));
+            }
+            return View("Risks", await _context.RiskRecords.Where(r => r.BranchId == _branchService.GetCurrentBranchId()).ToListAsync());
+        }
+
+        // ===============================
+        // ✅ COMPLIANCE MANAGEMENT
+        // ===============================
+        public async Task<IActionResult> Compliance()
+        {
+            var branchId = _branchService.GetCurrentBranchId();
+            var compliance = await _context.ComplianceRecords
+                .Where(c => c.BranchId == branchId)
+                .ToListAsync();
+            return View(compliance);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateCompliance(ComplianceRecord record)
+        {
+            if (ModelState.IsValid)
+            {
+                record.BranchId = _branchService.GetCurrentBranchId();
+                _context.ComplianceRecords.Add(record);
+                await _context.SaveChangesAsync();
+                await _auditService.LogAsync("Create", "Operational Oversight", "ComplianceRecord", record.Id.ToString(), $"New compliance record created: {record.Title}");
+                return RedirectToAction(nameof(Compliance));
+            }
+            return View("Compliance", await _context.ComplianceRecords.Where(c => c.BranchId == _branchService.GetCurrentBranchId()).ToListAsync());
+        }
+
+        // ===============================
+        // ⚠️ INCIDENT MANAGEMENT
+        // ===============================
+        public async Task<IActionResult> Incidents()
+        {
+            var branchId = _branchService.GetCurrentBranchId();
+            var incidents = await _context.IncidentReports
+                .Where(i => i.BranchId == branchId)
+                .OrderByDescending(i => i.ReportedDate)
+                .ToListAsync();
+            return View(incidents);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateIncident(IncidentReport report)
+        {
+            if (ModelState.IsValid)
+            {
+                report.BranchId = _branchService.GetCurrentBranchId();
+                _context.IncidentReports.Add(report);
+                await _context.SaveChangesAsync();
+                await _auditService.LogAsync("Create", "Operational Oversight", "IncidentReport", report.Id.ToString(), $"New incident report created: {report.Title}");
+                return RedirectToAction(nameof(Incidents));
+            }
+            return View("Incidents", await _context.IncidentReports.Where(i => i.BranchId == _branchService.GetCurrentBranchId()).ToListAsync());
+        }
+
+        // ===============================
+        // 📜 POLICY GOVERNANCE
+        // ===============================
+        public async Task<IActionResult> Policies()
+        {
+            var branchId = _branchService.GetCurrentBranchId();
+            var policies = await _context.BarangayPolicies
+                .Where(p => p.BranchId == branchId)
+                .ToListAsync();
+            return View(policies);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreatePolicy(BarangayPolicy policy)
+        {
+            if (ModelState.IsValid)
+            {
+                policy.BranchId = _branchService.GetCurrentBranchId();
+                _context.BarangayPolicies.Add(policy);
+                await _context.SaveChangesAsync();
+                await _auditService.LogAsync("Create", "Policy Governance", "BarangayPolicy", policy.Id.ToString(), $"New policy created: {policy.Title}");
+                return RedirectToAction(nameof(Policies));
+            }
+            return View("Policies", await _context.BarangayPolicies.Where(p => p.BranchId == _branchService.GetCurrentBranchId()).ToListAsync());
+        }
+
+        // ===============================
+        // 👤 PROFILE & LOGOUT
+        // ===============================
+        public async Task<IActionResult> Profile()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return NotFound();
+            return View(user);
         }
 
     }

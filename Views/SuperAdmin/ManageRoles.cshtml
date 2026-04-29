@@ -34,7 +34,7 @@ else
             <label class="fw-bold">Select Barangay (Branch)</label>
             <select id="branchSelect" name="branchId" class="form-select" style="border-radius: 10px;">
                 <option value="">-- Select Barangay --</option>
-                @foreach (var branch in (List<Latog_Final_project.Models.Branch>)ViewBag.Branches)
+                @foreach (var branch in (List<Safe_Final_Project.Models.Branch>)ViewBag.Branches)
                 {
                     <option value="@branch.Id" selected="@(user.BranchId == branch.Id)">@branch.BranchName</option>
                 }

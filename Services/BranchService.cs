@@ -1,10 +1,10 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Latog_Final_project.Data;
-using Latog_Final_project.Models;
+using Safe_Final_Project.Data;
+using Safe_Final_Project.Models;
 
-namespace Latog_Final_project.Services
+namespace Safe_Final_Project.Services
 {
     public interface IBranchService
     {

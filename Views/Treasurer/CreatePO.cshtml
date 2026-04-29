@@ -1,4 +1,4 @@
-﻿@model Latog_Final_project.Models.ResourceRequest
+﻿@model Safe_Final_Project.Models.ResourceRequest
 
 @{
     ViewData["Title"] = "Create Purchase Order";
@@ -59,7 +59,7 @@
                                         <option value="">-- Choose Category to Deduct Funds --</option>
                                         @if (ViewBag.Categories != null)
                                         {
-                                            foreach (var cat in (List<Latog_Final_project.Models.Budget>)ViewBag.Categories)
+                                            foreach (var cat in (List<Safe_Final_Project.Models.Budget>)ViewBag.Categories)
                                             {
                                                 <option value="@cat.CategoryName">@cat.CategoryName</option>
                                             }

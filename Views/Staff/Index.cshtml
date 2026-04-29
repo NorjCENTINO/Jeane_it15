@@ -1,5 +1,5 @@
-﻿@model Latog_Final_project.Models.StaffRequestsViewModel
-@inject Latog_Final_project.Services.IBranchService BranchService
+﻿@model Safe_Final_Project.Models.StaffRequestsViewModel
+@inject Safe_Final_Project.Services.IBranchService BranchService
 @{
     var branch = await BranchService.GetCurrentBranchAsync();
     var branchName = branch?.BranchName ?? "Your Barangay";

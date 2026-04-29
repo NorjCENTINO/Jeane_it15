@@ -1,8 +1,8 @@
-using Latog_Final_project.Services;
+using Safe_Final_Project.Services;
 using System;
 using System.Collections.Generic;
 
-namespace Latog_Final_project.Models
+namespace Safe_Final_Project.Models
 {
     public class ResourceRequestViewModel
     {

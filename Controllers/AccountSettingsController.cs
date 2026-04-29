@@ -1,11 +1,11 @@
-using Latog_Final_project.Models;
+using Safe_Final_Project.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
 
-namespace Latog_Final_project.Controllers
+namespace Safe_Final_Project.Controllers
 {
     [Authorize(Roles = "Treasurer,Staff")]
     public class AccountSettingsController : Controller

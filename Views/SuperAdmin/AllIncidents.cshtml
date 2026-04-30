@@ -1,0 +1,49 @@
+@model IEnumerable<Safe_Final_Project.Models.IncidentReport>
+@{
+    ViewData["Title"] = "Global Incident Reports";
+}
+
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Global Incident Monitoring</h1>
+        <p class="text-muted">Viewing all incident reports across all barangays.</p>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Barangay</th>
+                            <th>Title</th>
+                            <th>Status</th>
+                            <th>Priority</th>
+                            <th>Date Reported</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var incident in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-primary">@incident.Branch?.BranchName</td>
+                                <td class="fw-bold">@incident.Title</td>
+                                <td>
+                                    <span class="badge @(incident.Status == "Resolved" ? "bg-success" : (incident.Status == "In Progress" ? "bg-info" : "bg-warning"))">
+                                        @incident.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge @(incident.Severity == "High" || incident.Severity == "Critical" ? "bg-danger" : (incident.Severity == "Medium" ? "bg-warning" : "bg-info"))">
+                                        @incident.Severity
+                                    </span>
+                                </td>
+                                <td>@incident.ReportedDate.ToString("MMM dd, yyyy HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -194,6 +194,88 @@ namespace Safe_Final_Project.Controllers
             );
 
             return RedirectToAction(nameof(Index));
+        }
+        // ===============================
+        // 🛡️ RISK MANAGEMENT
+        // ===============================
+        public async Task<IActionResult> Risks()
+        {
+            var branchId = _branchService.GetCurrentBranchId();
+            var risks = await _context.RiskRecords
+                .Where(r => r.BranchId == branchId)
+                .OrderByDescending(r => r.Level)
+                .ToListAsync();
+            return View(risks);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateRisk(RiskRecord risk)
+        {
+            if (ModelState.IsValid)
+            {
+                risk.BranchId = _branchService.GetCurrentBranchId();
+                _context.RiskRecords.Add(risk);
+                await _context.SaveChangesAsync();
+                await _auditService.LogAsync("Create", "Operational Oversight", "RiskRecord", risk.Id.ToString(), $"New risk record created: {risk.Title}");
+                return RedirectToAction(nameof(Risks));
+            }
+            return View("Risks", await _context.RiskRecords.Where(r => r.BranchId == _branchService.GetCurrentBranchId()).ToListAsync());
+        }
+
+        // ===============================
+        // ✅ COMPLIANCE MANAGEMENT
+        // ===============================
+        public async Task<IActionResult> Compliance()
+        {
+            var branchId = _branchService.GetCurrentBranchId();
+            var compliance = await _context.ComplianceRecords
+                .Where(c => c.BranchId == branchId)
+                .ToListAsync();
+            return View(compliance);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateCompliance(ComplianceRecord record)
+        {
+            if (ModelState.IsValid)
+            {
+                record.BranchId = _branchService.GetCurrentBranchId();
+                _context.ComplianceRecords.Add(record);
+                await _context.SaveChangesAsync();
+                await _auditService.LogAsync("Create", "Operational Oversight", "ComplianceRecord", record.Id.ToString(), $"New compliance record created: {record.Title}");
+                return RedirectToAction(nameof(Compliance));
+            }
+            return View("Compliance", await _context.ComplianceRecords.Where(c => c.BranchId == _branchService.GetCurrentBranchId()).ToListAsync());
+        }
+
+        // ===============================
+        // ⚠️ INCIDENT MANAGEMENT
+        // ===============================
+        public async Task<IActionResult> Incidents()
+        {
+            var branchId = _branchService.GetCurrentBranchId();
+            var incidents = await _context.IncidentReports
+                .Where(i => i.BranchId == branchId)
+                .OrderByDescending(i => i.ReportedDate)
+                .ToListAsync();
+            return View(incidents);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateIncident(IncidentReport report)
+        {
+            if (ModelState.IsValid)
+            {
+                report.BranchId = _branchService.GetCurrentBranchId();
+                _context.IncidentReports.Add(report);
+                await _context.SaveChangesAsync();
+                await _auditService.LogAsync("Create", "Operational Oversight", "IncidentReport", report.Id.ToString(), $"New incident report created: {report.Title}");
+                return RedirectToAction(nameof(Incidents));
+            }
+            return View("Incidents", await _context.IncidentReports.Where(i => i.BranchId == _branchService.GetCurrentBranchId()).ToListAsync());
         }
     }
 }

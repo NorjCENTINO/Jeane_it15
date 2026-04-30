@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace Safe_Final_Project.Controllers
 {
-    [Authorize(Roles = "Chairman")]
+    [Authorize(Roles = "Admin,Chairman")]
     public class ChairmanController : Controller
     {
         private readonly ApplicationDbContext _context;

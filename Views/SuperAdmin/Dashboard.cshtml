@@ -4,16 +4,17 @@
     ViewData["Title"] = "System Control Center";
 }
 
-<div class="container-fluid py-2">
-    <div class="bi-header">
+<div class="dashboard-wrapper">
+    <!-- DASHBOARD HEADER -->
+    <div class="d-flex justify-content-between align-items-end mb-4">
         <div class="bi-title-group">
-            <h1>Command Center</h1>
-            <p><i class="bi bi-cpu me-1"></i> Global System Intelligence Dashboard</p>
+            <div class="text-primary small fw-bold tracking-wider mb-2 text-uppercase">GLOBAL SYSTEM</div>
+            <h1 class="display-6 fw-800 mb-1 text-dark font-serif">Command Center</h1>
+            <p class="text-muted fw-500 mb-0"><i class="bi bi-cpu me-1 text-primary"></i> System Intelligence Dashboard</p>
         </div>
-        <div class="d-flex align-items-center gap-2">
-            <!-- Filter Form -->
-            <form method="get" asp-action="Dashboard" class="d-flex align-items-center gap-2">
-                <select name="month" class="form-select form-select-sm rounded-pill px-3 fw-bold border-2" style="width: auto;" onchange="this.form.submit()">
+        <div class="d-flex align-items-center gap-3">
+            <form method="get" asp-action="Dashboard" class="d-flex align-items-center gap-2 bg-white p-2 border border-2 rounded-pill shadow-sm">
+                <select name="month" class="form-select form-select-sm border-0 fw-bold bg-transparent" style="width: auto; box-shadow: none;" onchange="this.form.submit()">
                     <option value="">All Months</option>
                     @for (int i = 1; i <= 12; i++)
                     {
@@ -21,7 +22,7 @@
                     }
                 </select>
 
-                <select name="year" class="form-select form-select-sm rounded-pill px-3 fw-bold border-2" style="width: auto;" onchange="this.form.submit()">
+                <select name="year" class="form-select form-select-sm border-0 fw-bold bg-transparent" style="width: auto; box-shadow: none;" onchange="this.form.submit()">
                     <option value="">All Years</option>
                     @for (int y = DateTime.Now.Year; y >= DateTime.Now.Year - 5; y--)
                     {
@@ -32,45 +33,39 @@
 
             <div class="vr mx-2" style="height: 30px;"></div>
 
-            <a href="@Url.Action("AuditLog", "SuperAdmin")" class="btn btn-dark rounded-pill px-4 fw-bold shadow-sm d-flex align-items-center justify-content-center" style="height: 40px;">
+            <a href="@Url.Action("AuditLog", "SuperAdmin")" class="btn btn-dark rounded-pill px-4 fw-bold shadow-sm d-flex align-items-center" style="height: 42px;">
                 <i class="bi bi-terminal me-2"></i> Logs
             </a>
-            <button class="btn btn-outline-dark rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 40px; height: 40px;" onclick="location.reload()" title="Refresh Dashboard">
+            <button class="btn btn-outline-dark rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 42px; height: 42px;" onclick="location.reload()" title="Refresh Dashboard">
                 <i class="bi bi-arrow-clockwise fs-5"></i>
             </button>
         </div>
     </div>
 
     <!-- KPIs -->
-    <div class="row g-4 mb-4">
-        <div class="col-md-3">
-             <div class="premium-card">
-                <div class="text-muted small fw-bold text-uppercase mb-2">Global User Base</div>
-                <div class="metric-value">@Model.TotalUsers</div>
-                <div class="mt-2 text-success small fw-bold"><i class="bi bi-graph-up"></i> Active System</div>
+    <div class="row g-4 mb-5">
+        <div class="col-md-4 animate-card" style="--delay: 0.1s">
+             <div class="premium-stat-card border-success-left">
+                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Global User Base</div>
+                <div class="display-5 fw-800 text-dark mb-1">@Model.TotalUsers</div>
+                <div class="text-success small fw-bold"><i class="bi bi-graph-up me-1"></i> Active System</div>
             </div>
         </div>
-        <div class="col-md-3">
-             <div class="premium-card">
-                <div class="text-muted small fw-bold text-uppercase mb-2">Active Barangays</div>
-                <div class="metric-value">@Model.TotalBranches</div>
-                <div class="mt-2 text-primary small fw-bold"><i class="bi bi-geo-alt"></i> Unified Network</div>
+        <div class="col-md-4 animate-card" style="--delay: 0.2s">
+             <div class="premium-stat-card border-primary-left">
+                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Active Barangays</div>
+                <div class="display-5 fw-800 text-dark mb-1">@Model.TotalBranches</div>
+                <div class="text-primary small fw-bold"><i class="bi bi-geo-alt me-1"></i> Unified Network</div>
             </div>
         </div>
-        <div class="col-md-3">
-             <div class="premium-card">
-                <div class="text-muted small fw-bold text-uppercase mb-2">Audit Events</div>
-                <div class="metric-value">@Model.TotalTransactions</div>
-                <div class="mt-2 text-warning small fw-bold"><i class="bi bi-shield-check"></i> Integrity Verified</div>
+        <div class="col-md-4 animate-card" style="--delay: 0.3s">
+             <div class="premium-stat-card border-warning-left">
+                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Audit Events</div>
+                <div class="display-5 fw-800 text-dark mb-1">@Model.TotalTransactions</div>
+                <div class="text-warning small fw-bold"><i class="bi bi-shield-check me-1"></i> Integrity Verified</div>
             </div>
         </div>
-        <div class="col-md-3">
-             <div class="premium-card">
-                <div class="text-muted small fw-bold text-uppercase mb-2">System Health</div>
-                <div class="metric-value">99.9%</div>
-                <div class="mt-2 text-success small fw-bold"><i class="bi bi-check-circle"></i> Operational</div>
-            </div>
-        </div>
+
     </div>
 
     <!-- Main Analytics Row -->
@@ -115,6 +110,36 @@
         </div>
     </div>
 </div>
+
+<style>
+    .dashboard-wrapper { padding: 1rem 0; }
+    .tracking-wider { letter-spacing: 0.1em; }
+    .font-serif { font-family: 'Playfair Display', serif; }
+    
+    .premium-stat-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 1.25rem;
+        padding: 1.75rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+        position: relative;
+    }
+    
+    .premium-stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        border-color: #cbd5e1;
+    }
+    
+    .border-primary-left { border-left: 5px solid #6366f1 !important; }
+    .border-warning-left { border-left: 5px solid #f59e0b !important; }
+    .border-success-left { border-left: 5px solid #10b981 !important; }
+    
+    .animate-card { opacity: 0; animation: fadeInUp 0.8s ease-out var(--delay) forwards; }
+    @@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>

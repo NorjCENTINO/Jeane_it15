@@ -1,4 +1,4 @@
-﻿@model Safe_Final_Project.Models.TreasurerDashboardViewModel
+@model Safe_Final_Project.Models.TreasurerDashboardViewModel
 
 @{
     ViewData["Title"] = "Business Intelligence Dashboard";
@@ -8,112 +8,62 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-    :root {
-        --premium-primary: #3b82f6;
-        --premium-secondary: #6366f1;
-        --premium-bg: #f8fafc;
-        --premium-card-bg: #ffffff;
-        --premium-text-main: #1e293b;
-        --premium-text-muted: #64748b;
-        --premium-border: #e2e8f0;
-        --premium-success: #10b981;
-        --premium-warning: #f59e0b;
-        --premium-danger: #ef4444;
-        --premium-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-        --premium-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    }
-
-    body {
-        font-family: 'Inter', sans-serif;
-        background-color: var(--premium-bg);
-        color: var(--premium-text-main);
-    }
-
-    /* ===== HEADER ===== */
-    .bi-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 2rem;
-    }
-
-    .bi-title-group h1 {
-        font-weight: 800;
-        font-size: 1.75rem;
-        margin: 0;
-        letter-spacing: -0.025em;
-    }
-
-    .bi-title-group p {
-        color: var(--premium-text-muted);
-        font-weight: 500;
-        margin: 0.25rem 0 0;
-    }
-
-    /* ===== METRIC CARDS ===== */
-    .metric-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 1.5rem;
-        margin-bottom: 2rem;
-    }
-
-    .metric-card {
-        background: var(--premium-card-bg);
-        border: 1px solid var(--premium-border);
-        border-radius: 1rem;
-        padding: 1.5rem;
-        box-shadow: var(--premium-shadow);
-        transition: all 0.3s ease;
-    }
-
-    .metric-card:hover {
-        transform: translateY(-4px);
-    }
-
-    .metric-card::after {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 4px;
+    /* ===== TREASURER PORTAL OVERRIDES ===== */
+    .dashboard-wrapper { padding: 1rem 0; }
+    .tracking-wider { letter-spacing: 0.1em; }
+    .font-serif { font-family: 'Playfair Display', serif; }
+    
+    .premium-stat-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 1.25rem;
+        padding: 1.75rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
         height: 100%;
-        background: var(--accent-color, var(--premium-primary));
+        position: relative;
     }
+    
+    .premium-stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        border-color: #cbd5e1;
+    }
+    
+    .border-primary-left { border-left: 5px solid #3b82f6 !important; }
+    .border-success-left { border-left: 5px solid #10b981 !important; }
+    .border-danger-left { border-left: 5px solid #ef4444 !important; }
+    .border-warning-left { border-left: 5px solid #f59e0b !important; }
 
-    .metric-label {
-        font-size: 0.75rem;
+    /* Filter UI */
+    .bi-filter-btn {
+        background: #0f172a;
+        color: white;
+        border: none;
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
         font-weight: 700;
-        text-transform: uppercase;
-        color: var(--premium-text-muted);
-        letter-spacing: 0.05em;
-        margin-bottom: 0.5rem;
+        transition: all 0.2s;
     }
 
-    .metric-value {
-        font-size: 1.75rem;
-        font-weight: 800;
-        margin-bottom: 0.25rem;
-    }
+    .bi-filter-btn:hover { background: #1e293b; transform: translateY(-1px); }
 
-    .metric-sub {
-        font-size: 0.825rem;
+    .date-input {
+        border: 1px solid #e2e8f0;
+        border-radius: 50px;
+        padding: 0.4rem 1rem;
+        font-size: 0.875rem;
         font-weight: 600;
-        display: flex;
-        align-items: center;
-        gap: 0.25rem;
+        background: transparent;
     }
-
-    .trend-up { color: var(--premium-success); }
-    .trend-down { color: var(--premium-danger); }
 
     /* ===== PANELS ===== */
     .bi-panel {
-        background: var(--premium-card-bg);
-        border: 1px solid var(--premium-border);
-        border-radius: 1rem;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 1.5rem;
         padding: 1.5rem;
-        box-shadow: var(--premium-shadow);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
         height: 100%;
     }
 
@@ -124,133 +74,74 @@
         margin-bottom: 1.5rem;
     }
 
-    .panel-title {
-        font-weight: 700;
-        font-size: 1.1rem;
-        margin: 0;
-    }
-
-    /* ===== CHARTS ===== */
-    .chart-container {
-        position: relative;
-        width: 100%;
-        min-height: 300px;
-    }
+    .panel-title { font-weight: 700; font-size: 1.1rem; margin: 0; }
+    .chart-container { position: relative; width: 100%; min-height: 300px; }
 
     /* ===== TABLE ===== */
-    .bi-table {
-        width: 100%;
-        border-collapse: separate;
-        border-spacing: 0 0.5rem;
-    }
+    .bi-table { width: 100%; border-collapse: separate; border-spacing: 0 0.5rem; }
+    .bi-table th { font-weight: 800; font-size: 0.75rem; color: #64748b; text-transform: uppercase; padding: 0.75rem; border-bottom: 1px solid #e2e8f0; letter-spacing: 0.05em; }
+    .bi-table td { padding: 1rem 0.75rem; background: #fff; font-weight: 500; font-size: 0.9rem; border-bottom: 1px solid #f8fafc; }
 
-    .bi-table th {
-        font-weight: 600;
-        font-size: 0.8rem;
-        color: var(--premium-text-muted);
-        text-transform: uppercase;
-        padding: 0.75rem;
-        border-bottom: 1px solid var(--premium-border);
-    }
+    .progress-bar-container { width: 100px; height: 6px; background: #f8fafc; border-radius: 10px; overflow: hidden; }
+    .progress-bar { height: 100%; background: #3b82f6; border-radius: 10px; }
 
-    .bi-table td {
-        padding: 1rem 0.75rem;
-        background: #fff;
-        font-weight: 500;
-        font-size: 0.9rem;
-    }
-
-    .progress-bar-container {
-        width: 100px;
-        height: 6px;
-        background: var(--premium-bg);
-        border-radius: 10px;
-        overflow: hidden;
-    }
-
-    .progress-bar {
-        height: 100%;
-        background: var(--premium-primary);
-        border-radius: 10px;
-    }
-
-    /* Filter UI */
-    .bi-filter-btn {
-        background: #f59e0b;
-        color: white;
-        border: none;
-        padding: 0.6rem 1.5rem;
-        border-radius: 0.75rem;
-        font-weight: 700;
-        transition: all 0.2s;
-    }
-
-    .bi-filter-btn:hover {
-        background: #d97706;
-        transform: translateY(-1px);
-    }
-
-    .date-input {
-        border: 1px solid var(--premium-border);
-        border-radius: 0.75rem;
-        padding: 0.5rem 1rem;
-        font-size: 0.875rem;
-        font-weight: 600;
-    }
+    .animate-card { opacity: 0; animation: fadeInUp 0.8s ease-out var(--delay) forwards; }
+    @@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 </style>
 
 @inject Safe_Final_Project.Services.IBranchService BranchService
 
-<div class="container-fluid px-4 py-4">
+<div class="dashboard-wrapper">
     @{
         var branch = await BranchService.GetCurrentBranchAsync();
         var branchName = branch?.BranchName ?? "Your Barangay";
     }
 
     <!-- ===== HEADER SECTION ===== -->
-    <div class="bi-header">
+    <div class="d-flex justify-content-between align-items-end mb-4">
         <div class="bi-title-group">
-            <h1>Business Intelligence</h1>
-            <p><i class="bi bi-calendar3 me-1"></i> @DateTime.Now.ToString("dddd, MMMM d, yyyy") · @branchName Dashboard</p>
+            <div class="text-primary small fw-bold tracking-wider mb-2 text-uppercase">@branchName / FINANCIAL OVERSIGHT</div>
+            <h1 class="display-6 fw-800 mb-1 text-dark font-serif">Business Intelligence</h1>
+            <p class="text-muted fw-500 mb-0"><i class="bi bi-calendar3 me-1 text-primary"></i> @DateTime.Now.ToString("dddd, MMMM d, yyyy")</p>
         </div>
         <form method="get" asp-action="Index" class="d-flex align-items-center gap-3 ajax-form">
-            <div class="d-flex align-items-center gap-2 bg-white p-2 border rounded-3 shadow-sm">
-                <input type="date" name="startDate" class="date-input border-0" value="@(Model.StartDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd"))">
+            <div class="d-flex align-items-center gap-2 bg-white p-2 border border-2 rounded-pill shadow-sm px-3">
+                <input type="date" name="startDate" class="date-input border-0 p-0" value="@(Model.StartDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd"))" style="box-shadow: none;">
                 <span class="text-muted small fw-bold">to</span>
-                <input type="date" name="endDate" class="date-input border-0" value="@(Model.EndDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.ToString("yyyy-MM-dd"))">
+                <input type="date" name="endDate" class="date-input border-0 p-0" value="@(Model.EndDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.ToString("yyyy-MM-dd"))" style="box-shadow: none;">
+                <button type="submit" class="bi-filter-btn ms-2">Filter</button>
             </div>
-            <button type="submit" class="bi-filter-btn">Filter</button>
         </form>
     </div>
 
     <!-- ===== KPI STATS ===== -->
-    <div class="metric-grid">
-        <div class="metric-card" style="--accent-color: #3b82f6;">
-            <div class="metric-label">Gross Operating Volume</div>
-            <div class="metric-value">₱@Model.TotalSpending.ToString("N0")</div>
-            <div class="metric-sub trend-up">
-                <i class="bi bi-arrow-up-right"></i> 12.5% vs Last Week
+    <div class="row g-4 mb-5">
+        <div class="col-md-3 animate-card" style="--delay: 0.1s">
+            <div class="premium-stat-card border-primary-left">
+                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Gross Operating Volume</div>
+                <div class="fs-3 fw-800 text-dark mb-1">₱@Model.TotalSpending.ToString("N0")</div>
+                <div class="text-primary small fw-bold"><i class="bi bi-wallet2 me-1"></i> Total Expenditures</div>
             </div>
         </div>
-        <div class="metric-card" style="--accent-color: #10b981;">
-            <div class="metric-label">Average Order Value</div>
-            <div class="metric-value">₱@((Model.TotalInvoices > 0 ? Model.TotalSpending/Model.TotalInvoices : 0).ToString("N2"))</div>
-            <div class="metric-sub" style="color: #10b981;">
-                <i class="bi bi-shield-check"></i> Unit Efficiency
+        <div class="col-md-3 animate-card" style="--delay: 0.2s">
+            <div class="premium-stat-card border-success-left">
+                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Average Order Value</div>
+                <div class="fs-3 fw-800 text-dark mb-1">₱@((Model.TotalInvoices > 0 ? Model.TotalSpending/Model.TotalInvoices : 0).ToString("N2"))</div>
+                <div class="text-success small fw-bold"><i class="bi bi-calculator me-1"></i> Per Request Average</div>
             </div>
         </div>
-        <div class="metric-card" style="--accent-color: #ef4444;">
-            <div class="metric-label">Critical Stock Alerts</div>
-            <div class="metric-value">@Model.OverdueInvoices</div>
-            <div class="metric-sub trend-down">
-                <i class="bi bi-exclamation-triangle"></i> Immediate Action Needed
+        <div class="col-md-3 animate-card" style="--delay: 0.3s">
+            <div class="premium-stat-card border-danger-left">
+                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Critical Stock Alerts</div>
+                <div class="fs-3 fw-800 text-danger mb-1">@Model.OverdueInvoices</div>
+                <div class="text-danger small fw-bold"><i class="bi bi-exclamation-triangle me-1"></i> Items Below Threshold</div>
             </div>
         </div>
-        <div class="metric-card" style="--accent-color: #f59e0b;">
-            <div class="metric-label">Active Items Turn</div>
-            <div class="metric-value">@Model.CategoryDistribution.Count</div>
-            <div class="metric-sub" style="color: #f59e0b;">
-                <i class="bi bi-box-seam"></i> Managed Categories
+        <div class="col-md-3 animate-card" style="--delay: 0.4s">
+            <div class="premium-stat-card border-warning-left">
+                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Active Items Turn</div>
+                <div class="fs-3 fw-800 text-dark mb-1">@Model.CategoryDistribution.Count</div>
+                <div class="text-warning small fw-bold"><i class="bi bi-box-seam me-1"></i> Active Categories</div>
             </div>
         </div>
     </div>

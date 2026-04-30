@@ -7,88 +7,56 @@
     var branchName = branch?.BranchName ?? "Your Barangay";
 }
 
-<div class="container-fluid py-2">
-    <div class="bi-header">
+<div class="dashboard-wrapper">
+    <!-- DASHBOARD HEADER -->
+    <div class="d-flex justify-content-between align-items-end mb-4">
         <div class="bi-title-group">
-            <h1>Business Intelligence</h1>
-            <p><i class="bi bi-calendar3 me-1"></i> @DateTime.Now.ToString("dddd, MMMM d, yyyy") · @branchName Dashboard</p>
+            <div class="text-primary small fw-bold tracking-wider mb-2 text-uppercase">@branchName / OVERSIGHT</div>
+            <h1 class="display-6 fw-800 mb-1 text-dark font-serif">Business Intelligence</h1>
+            <p class="text-muted fw-500 mb-0"><i class="bi bi-calendar3 me-1 text-primary"></i> @DateTime.Now.ToString("dddd, MMMM d, yyyy")</p>
         </div>
-        <div class="d-flex align-items-center gap-2">
-            <form method="get" asp-action="Index" class="d-flex align-items-center gap-2 ajax-form">
-                <div class="d-flex align-items-center gap-2 bg-white p-2 border border-2 rounded-pill shadow-sm px-3">
-                    <input type="date" name="startDate" class="form-control form-control-sm border-0 fw-bold" style="width: auto;" value="@(Model.ProcurementSummary.StartDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.AddDays(-30).ToString("yyyy-MM-dd"))">
-                    <span class="text-muted small fw-bold">to</span>
-                    <input type="date" name="endDate" class="form-control form-control-sm border-0 fw-bold" style="width: auto;" value="@(Model.ProcurementSummary.EndDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.ToString("yyyy-MM-dd"))">
-                </div>
-                <button type="submit" class="btn btn-premium btn-sm rounded-pill px-4 shadow-sm">Filter</button>
+        <div class="d-flex align-items-center gap-3">
+            <form method="get" asp-action="Index" class="d-flex align-items-center gap-2 ajax-form bg-white p-2 border border-2 rounded-pill shadow-sm">
+                <input type="date" name="startDate" class="form-control form-control-sm border-0 fw-bold bg-transparent" style="width: auto; box-shadow: none;" value="@(Model.ProcurementSummary.StartDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.AddDays(-30).ToString("yyyy-MM-dd"))">
+                <span class="text-muted small fw-bold">to</span>
+                <input type="date" name="endDate" class="form-control form-control-sm border-0 fw-bold bg-transparent" style="width: auto; box-shadow: none;" value="@(Model.ProcurementSummary.EndDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.ToString("yyyy-MM-dd"))">
+                <button type="submit" class="btn btn-premium btn-sm rounded-pill px-4 shadow-sm ms-2">Filter</button>
             </form>
             <div class="vr mx-2" style="height: 30px;"></div>
-            <a href="@Url.Action("ForApproval", "Chairman")" class="btn btn-warning rounded-pill px-4 fw-bold shadow-sm d-flex align-items-center" style="color: white; height: 40px;">
+            <a href="@Url.Action("ForApproval", "Chairman")" class="btn btn-warning rounded-pill px-4 fw-bold shadow-sm d-flex align-items-center" style="color: white; height: 42px;">
                 <i class="bi bi-file-earmark-check me-2"></i> Review Pending
             </a>
         </div>
     </div>
 
     <!-- DASHBOARD KPIs (Operational Oversight) -->
-    <div class="row g-4 mb-4">
-        <div class="col-md-3">
-            <div class="premium-card text-center" style="border-bottom: 4px solid #6366f1;">
-                <div class="text-muted small fw-bold text-uppercase mb-2">Total Staff</div>
-                <div class="metric-value text-indigo">@Model.TotalStaff</div>
-                <div class="mt-2 text-primary small fw-bold"><i class="bi bi-people"></i> Active Personnel</div>
+    <div class="row g-4 mb-5">
+        <div class="col-md-3 animate-card" style="--delay: 0.1s">
+            <div class="premium-stat-card border-primary-left">
+                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Total Staff</div>
+                <div class="display-5 fw-800 text-dark mb-1">@Model.TotalStaff</div>
+                <div class="text-primary small fw-bold"><i class="bi bi-people me-1"></i> Active Personnel</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="premium-card text-center" style="border-bottom: 4px solid #ef4444;">
-                <div class="text-muted small fw-bold text-uppercase mb-2">Active Risks</div>
-                <div class="metric-value text-danger">@Model.ActiveRisks</div>
-                <div class="mt-2 text-danger small fw-bold"><i class="bi bi-shield-exclamation"></i> Action Required</div>
+        <div class="col-md-3 animate-card" style="--delay: 0.2s">
+            <div class="premium-stat-card border-danger-left">
+                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Active Risks</div>
+                <div class="display-5 fw-800 text-danger mb-1">@Model.ActiveRisks</div>
+                <div class="text-danger small fw-bold"><i class="bi bi-shield-exclamation me-1"></i> Action Required</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="premium-card text-center" style="border-bottom: 4px solid #f59e0b;">
-                <div class="text-muted small fw-bold text-uppercase mb-2">Open Incidents</div>
-                <div class="metric-value text-warning">@Model.OpenIncidents</div>
-                <div class="mt-2 text-warning small fw-bold"><i class="bi bi-exclamation-triangle"></i> Pending Solutions</div>
+        <div class="col-md-3 animate-card" style="--delay: 0.3s">
+            <div class="premium-stat-card border-primary-left">
+                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Operational Spending</div>
+                <div class="display-5 fw-800 text-primary mb-1">₱@Model.ProcurementSummary.TotalSpending.ToString("N0")</div>
+                <div class="text-muted small fw-bold"><i class="bi bi-cash-stack me-1"></i> Current Fiscal Flow</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="premium-card text-center" style="border-bottom: 4px solid #10b981;">
-                <div class="text-muted small fw-bold text-uppercase mb-2">Active Policies</div>
-                <div class="metric-value text-success">@Model.TotalPolicies</div>
-                <div class="mt-2 text-success small fw-bold"><i class="bi bi-journal-text"></i> Barangay Laws</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- PROCUREMENT KPIs -->
-    <div class="row g-4 mb-4">
-        <div class="col-md-3">
-            <div class="premium-card">
-                <div class="text-muted small fw-bold text-uppercase mb-2">Operational Spending</div>
-                <div class="metric-value">₱@Model.ProcurementSummary.TotalSpending.ToString("N0")</div>
-                <div class="mt-2 text-primary small fw-bold"><i class="bi bi-cash-stack"></i> Fiscal Year 2026</div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="premium-card">
-                <div class="text-muted small fw-bold text-uppercase mb-2">Total Requisitions</div>
-                <div class="metric-value">@Model.ProcurementSummary.TotalRequests</div>
-                <div class="mt-2 text-info small fw-bold"><i class="bi bi-file-earmark-text"></i> Total volume</div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="premium-card">
-                <div class="text-muted small fw-bold text-uppercase mb-2">Approval Rate</div>
-                <div class="metric-value">@((Model.ProcurementSummary.TotalRequests > 0 ? (Model.ProcurementSummary.ApprovedRequests * 100 / Model.ProcurementSummary.TotalRequests) : 0))%</div>
-                <div class="mt-2 text-success small fw-bold"><i class="bi bi-check-circle"></i> Efficiency score</div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="premium-card">
-                <div class="text-muted small fw-bold text-uppercase mb-2">Pending Reviews</div>
-                <div class="metric-value">@Model.ProcurementSummary.PendingRequests</div>
-                <div class="mt-2 text-danger small fw-bold"><i class="bi bi-alarm"></i> Action required</div>
+        <div class="col-md-3 animate-card" style="--delay: 0.4s">
+            <div class="premium-stat-card border-warning-left">
+                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Pending Reviews</div>
+                <div class="display-5 fw-800 text-warning mb-1">@Model.ProcurementSummary.PendingRequests</div>
+                <div class="text-warning small fw-bold"><i class="bi bi-alarm me-1"></i> Requisitions Pending</div>
             </div>
         </div>
     </div>
@@ -178,6 +146,40 @@
         </div>
     </div>
 </div>
+
+<style>
+    .dashboard-wrapper { padding: 1rem 0; }
+    .tracking-wider { letter-spacing: 0.1em; }
+    .font-serif { font-family: 'Playfair Display', serif; }
+    
+    .premium-stat-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 1.25rem;
+        padding: 1.75rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+        position: relative;
+    }
+    
+    .premium-stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        border-color: #cbd5e1;
+    }
+    
+    .border-primary-left { border-left: 5px solid #6366f1 !important; }
+    .border-danger-left { border-left: 5px solid #ef4444 !important; }
+    .border-warning-left { border-left: 5px solid #f59e0b !important; }
+    .border-success-left { border-left: 5px solid #10b981 !important; }
+    
+    .btn-premium { background: #0f172a; color: #ffffff; border: none; transition: all 0.2s; }
+    .btn-premium:hover { background: #1e293b; color: #ffffff; transform: translateY(-2px); }
+
+    .animate-card { opacity: 0; animation: fadeInUp 0.8s ease-out var(--delay) forwards; }
+    @@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>

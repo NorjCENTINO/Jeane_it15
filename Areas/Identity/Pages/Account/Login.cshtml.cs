@@ -99,16 +99,13 @@ namespace Safe_Final_Project.Areas.Identity.Pages.Account
                 if (roles.Contains("SuperAdmin"))
                     return RedirectToAction("Dashboard", "SuperAdmin");
 
-                if (roles.Contains("Chairman"))
+                if (roles.Contains("Admin") || roles.Contains("Chairman"))
                     return RedirectToAction("Index", "Chairman");
 
-                if (roles.Contains("Treasurer"))
-                    return RedirectToAction("Index", "Treasurer");
-
                 if (roles.Contains("Staff"))
-                    return RedirectToAction("Index", "Staff");
+                    return RedirectToAction("Risks", "Staff");
 
-                return RedirectToAction("Index", "Home");
+                return LocalRedirect(returnUrl);
             }
 
             ModelState.AddModelError("", "Invalid login attempt.");

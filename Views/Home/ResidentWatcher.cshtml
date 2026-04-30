@@ -1,0 +1,299 @@
+@{
+    ViewData["Title"] = "Public Portal";
+    Layout = "_Layout";
+}
+
+<div class="portal-wrapper">
+    <!-- HERO SECTION -->
+    <div class="portal-hero">
+        <div class="container text-center">
+            <div class="logo-container animate-float">
+                <img src="~/images/safe_logo_final.png" alt="Safe Logo" class="portal-logo" />
+            </div>
+            <h1 class="portal-title animate-up">Public Portal</h1>
+            <p class="portal-subtitle animate-up-delayed">Barangay Resource Planning & Unified Access Hub</p>
+        </div>
+        
+        <!-- DECORATIVE BLOBS -->
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="container py-5">
+        <div class="row g-4 justify-content-center">
+            <!-- POLICIES -->
+            <div class="col-lg-4 col-md-6 animate-card" style="--delay: 0.1s">
+                <a asp-controller="Home" asp-action="Policies" class="portal-card-link">
+                    <div class="portal-card h-100">
+                        <div class="card-icon bg-primary-soft">
+                            <i class="bi bi-journal-check"></i>
+                        </div>
+                        <h3>Policies</h3>
+                        <p>Access official ordinances, community guidelines, and essential protocols for residents.</p>
+                        <div class="card-footer-action">
+                            <span>Explore Details</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- ANNOUNCEMENTS -->
+            <div class="col-lg-4 col-md-6 animate-card" style="--delay: 0.2s">
+                <a asp-controller="Home" asp-action="Announcements" class="portal-card-link">
+                    <div class="portal-card h-100">
+                        <div class="card-icon bg-warning-soft">
+                            <i class="bi bi-megaphone-fill"></i>
+                        </div>
+                        <h3>Announcements</h3>
+                        <p>Stay informed with real-time news, upcoming events, and critical alerts from your barangay.</p>
+                        <div class="card-footer-action">
+                            <span>View Updates</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- PUBLIC REPORTING -->
+            <div class="col-lg-4 col-md-6 animate-card" style="--delay: 0.3s">
+                <a asp-controller="Home" asp-action="ReportIncident" class="portal-card-link">
+                    <div class="portal-card h-100">
+                        <div class="card-icon bg-danger-soft">
+                            <i class="bi bi-send-fill"></i>
+                        </div>
+                        <h3>Public Services</h3>
+                        <p>Submit requirements, report community concerns, or request assistance from officials.</p>
+                        <div class="card-footer-action">
+                            <span>Submit Now</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- AUTHENTICATION SECTION -->
+        <div class="auth-section mt-5 animate-up-delayed-more">
+            <div class="auth-card">
+                <div class="row align-items-center">
+                    <div class="col-md-7">
+                        <h4 class="mb-2">Barangay Administration</h4>
+                        <p class="text-muted small mb-md-0">Authorized personnel can access the secure dashboard via the Hub Login.</p>
+                    </div>
+                    <div class="col-md-5 text-md-end">
+                        <div class="d-flex flex-wrap justify-content-md-end gap-2">
+                             @if (User.Identity!.IsAuthenticated)
+                             {
+                                <a href="@(User.IsInRole("SuperAdmin") ? Url.Action("Dashboard", "SuperAdmin") : (User.IsInRole("Admin") || User.IsInRole("Chairman") ? Url.Action("Index", "Chairman") : Url.Action("Risks", "Staff")))" 
+                                   class="btn btn-primary rounded-pill px-4 shadow-sm">
+                                    <i class="bi bi-cpu me-2"></i> Enter Dashboard
+                                </a>
+                             }
+                             else
+                             {
+                                <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#loginModal" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                                    <i class="bi bi-shield-lock me-2"></i> Staff Hub Login
+                                </a>
+                             }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="text-center mt-4 text-muted smaller fw-bold">RESIDENTS DO NOT NEED AN ACCOUNT TO BROWSE THESE MODULES.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* PORTAL WRAPPER & BACKGROUND */
+    .portal-wrapper {
+        background-color: #f8fafc;
+        min-height: 100vh;
+        overflow-x: hidden;
+        position: relative;
+    }
+
+    /* HERO SECTION */
+    .portal-hero {
+        padding: 5rem 0 3rem;
+        background: radial-gradient(circle at 50% 50%, #f1f5f9 0%, #ffffff 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .logo-container {
+        width: 140px;
+        height: 140px;
+        background: white;
+        border-radius: 50%;
+        margin: 0 auto 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        border: 4px solid #fff;
+    }
+
+    .portal-logo {
+        max-width: 80%;
+        height: auto;
+    }
+
+    .portal-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.02em;
+    }
+
+    .portal-subtitle {
+        font-size: 1.1rem;
+        color: #64748b;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+
+    /* CARDS */
+    .portal-card-link {
+        text-decoration: none !important;
+        display: block;
+        height: 100%;
+    }
+
+    .portal-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 1.5rem;
+        padding: 2.5rem;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .portal-card:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 30px 60px -12px rgba(15, 23, 42, 0.12);
+        border-color: #cbd5e1;
+    }
+
+    .card-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        margin-bottom: 1.5rem;
+        transition: transform 0.3s ease;
+    }
+
+    .portal-card:hover .card-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .bg-primary-soft { background: rgba(99, 102, 241, 0.1); color: #6366f1; }
+    .bg-warning-soft { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+    .bg-success-soft { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+    .bg-danger-soft { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+
+    .portal-card h3 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 1rem;
+    }
+
+    .portal-card p {
+        color: #64748b;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+        flex-grow: 1;
+    }
+
+    .card-footer-action {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #0f172a;
+        transition: gap 0.3s ease;
+    }
+
+    .portal-card:hover .card-footer-action {
+        gap: 12px;
+        color: #6366f1;
+    }
+
+    /* AUTH SECTION */
+    .auth-card {
+        background: white;
+        border-radius: 1.25rem;
+        padding: 2rem;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    /* BLOBS */
+    .blob {
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.4;
+        z-index: -1;
+    }
+
+    .blob-1 { top: -200px; left: -100px; background: #e0f2fe; }
+    .blob-2 { bottom: -200px; right: -100px; background: #f1f5f9; }
+
+    /* ANIMATIONS */
+    .animate-float {
+        animation: float 4s ease-in-out infinite;
+    }
+
+    @@keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .animate-up {
+        animation: fadeInUp 0.8s ease-out both;
+    }
+
+    .animate-up-delayed {
+        animation: fadeInUp 0.8s ease-out 0.2s both;
+    }
+
+    .animate-up-delayed-more {
+        animation: fadeInUp 0.8s ease-out 0.4s both;
+    }
+
+    .animate-card {
+        opacity: 0;
+        animation: fadeInUp 0.8s ease-out var(--delay) forwards;
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* RESPONSIVE */
+    @@media (max-width: 768px) {
+        .portal-title { font-size: 2.5rem; }
+        .portal-hero { padding: 3rem 0 2rem; }
+        .portal-card { padding: 1.5rem; }
+    }
+</style>

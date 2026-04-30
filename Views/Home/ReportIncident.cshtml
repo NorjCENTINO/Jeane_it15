@@ -1,0 +1,126 @@
+@model Safe_Final_Project.Models.IncidentReport
+@{
+    ViewData["Title"] = "Report Incident";
+    Layout = "_Layout";
+}
+
+<div class="report-wrapper py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <a asp-controller="Home" asp-action="ResidentWatcher" class="btn btn-link text-muted text-decoration-none mb-4 fw-bold animate-up d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-arrow-left"></i> Back to Portal
+                </a>
+                <div class="glass-card p-5 animate-up">
+                    <div class="text-center mb-5">
+                        <div class="icon-box bg-danger bg-opacity-10 text-danger mb-4 mx-auto">
+                            <i class="bi bi-megaphone-fill fs-1"></i>
+                        </div>
+                        <h1 class="display-5 fw-800 text-dark">Report Incident</h1>
+                        <p class="text-muted">Help us keep our community safe. Provide details about the incident below.</p>
+                    </div>
+
+                    <form asp-action="ReportIncident" method="post" class="needs-validation">
+                        <div class="row g-4">
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Incident Title</label>
+                                <input asp-for="Title" class="form-control form-control-lg bg-light border-0 shadow-sm" placeholder="Briefly describe what happened" required />
+                                <span asp-validation-for="Title" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Location</label>
+                                <div class="input-group shadow-sm">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-geo-alt"></i></span>
+                                    <input asp-for="Location" class="form-control form-control-lg bg-light border-0" placeholder="Street, Barangay, etc." required />
+                                </div>
+                                <span asp-validation-for="Location" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Incident Date & Time</label>
+                                <input asp-for="IncidentDate" class="form-control form-control-lg bg-light border-0 shadow-sm" type="datetime-local" required />
+                                <span asp-validation-for="IncidentDate" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Category</label>
+                                <select name="Category" class="form-select form-select-lg bg-light border-0 shadow-sm">
+                                    <option value="Public Safety">Public Safety</option>
+                                    <option value="Health">Health</option>
+                                    <option value="Infrastructure">Infrastructure</option>
+                                    <option value="Noise/Disturbance">Noise/Disturbance</option>
+                                    <option value="Environmental">Environmental</option>
+                                    <option value="Others">Others</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Severity Estimate</label>
+                                <select asp-for="Severity" class="form-select form-select-lg bg-light border-0 shadow-sm">
+                                    <option value="Low">Low - Minor issue</option>
+                                    <option value="Medium">Medium - Needs attention</option>
+                                    <option value="High">High - Urgent matter</option>
+                                    <option value="Critical">Critical - Immediate danger</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Detailed Description</label>
+                                <textarea asp-for="Description" class="form-control bg-light border-0 shadow-sm" rows="5" placeholder="Please provide as much detail as possible..." required></textarea>
+                                <span asp-validation-for="Description" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-12 pt-4">
+                                <button type="submit" class="btn btn-danger btn-lg w-100 rounded-pill py-3 fw-bold shadow-lg">
+                                    <i class="bi bi-send-fill me-2"></i> Submit Official Report
+                                </button>
+                                <p class="text-center mt-4 text-muted smaller">
+                                    <i class="bi bi-shield-lock me-1"></i> Your identity can be anonymous. This report will be encrypted and sent to the Barangay Captain.
+                                </p>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .report-wrapper {
+        background: #f1f5f9;
+        min-height: 100vh;
+    }
+
+    .glass-card {
+        background: white;
+        border-radius: 2rem;
+        border: 1px solid rgba(0,0,0,0.05);
+        box-shadow: 0 40px 80px -20px rgba(0,0,0,0.1);
+    }
+
+    .icon-box {
+        width: 80px;
+        height: 80px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .form-control:focus, .form-select:focus {
+        background: #fff !important;
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1) !important;
+        border-color: #ef4444 !important;
+    }
+
+    .animate-up {
+        animation: fadeInUp 0.8s ease-out forwards;
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>

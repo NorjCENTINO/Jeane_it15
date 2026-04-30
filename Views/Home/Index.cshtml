@@ -1,191 +1,227 @@
 @{
     ViewData["Title"] = "Welcome";
-    Layout = "_Layout"; 
+    Layout = "_Layout";
 }
 
+<div class="splash-container">
+    <!-- TOP BAR -->
+    <div class="splash-header animate-down">
+        <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#loginModal" class="login-trigger">
+            <i class="bi bi-shield-lock me-2"></i> Staff Hub Login
+        </a>
+    </div>
+
+    <div class="splash-overlay"></div>
+    <div class="splash-content">
+        <div class="logo-wrapper animate-zoom">
+            <img src="~/images/safe_logo_final.png" alt="Safe Logo" class="splash-logo" />
+        </div>
+        
+        <div class="text-content mt-5">
+            <h1 class="welcome-title text-uppercase tracking-widest animate-up">SafeBrgy System</h1>
+            <p class="welcome-tagline animate-up-delayed">Unified Resource Planning & Community Management</p>
+            
+            <div class="mt-5 animate-up-delayed-more">
+                <a asp-controller="Home" asp-action="ResidentWatcher" class="enter-btn">
+                    <span class="btn-text">Enter Portal</span>
+                    <span class="btn-icon"><i class="bi bi-chevron-right"></i></span>
+                </a>
+            </div>
+    <!-- Decorative Elements -->
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+</div>
+
 <style>
-    /* SPLASH PAGE STYLES */
     .splash-container {
+        height: 100vh;
+        width: 100%;
+        background: #0f172a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
         position: fixed;
         top: 0;
         left: 0;
-        width: 100vw;
-        height: 100vh;
-        background: radial-gradient(circle at 20% 20%, #e0f2fe 0%, #ffffff 50%, #f1f5f9 100%);
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        overflow: hidden;
         z-index: 9999;
-        cursor: pointer; /* Indicates the whole screen is interactive */
     }
 
-    /* GLASSMORPHISM BLOBS */
-    .splash-container::before, .splash-container::after {
-        content: '';
-        position: absolute;
-        width: 400px;
-        height: 400px;
+    .splash-content {
+        position: relative;
+        z-index: 10;
+        text-align: center;
+    }
+
+    .splash-logo {
+        width: 180px;
+        height: auto;
+        filter: drop-shadow(0 0 20px rgba(99, 102, 241, 0.3));
+    }
+
+    .logo-wrapper {
+        background: white;
+        width: 220px;
+        height: 220px;
         border-radius: 50%;
-        filter: blur(80px);
-        z-index: -1;
-        opacity: 0.5;
-    }
-
-    .splash-container::before { top: -100px; left: -100px; background: #bae6fd; }
-    .splash-container::after { bottom: -100px; right: -100px; background: #f1f5f9; }
-
-    /* ADMIN ACCESS BUTTON */
-    .splash-login-btn {
-        position: absolute;
-        top: 30px;
-        right: 30px;
-        background: rgba(255, 255, 255, 0.7);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(15, 23, 42, 0.1);
-        border-radius: 50px;
-        padding: 10px 20px;
+        margin: 0 auto;
         display: flex;
-        align-items: center;
-        gap: 10px;
-        color: #0369a1;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-        text-decoration: none;
-        transition: all 0.3s ease;
-        font-weight: 700;
-        font-size: 0.8rem;
-        z-index: 10000;
-    }
-
-    .splash-login-btn:hover {
-        transform: translateY(-2px);
-        background: #ffffff;
-        color: #0284c7;
-    }
-
-    /* LOGO CIRCLE */
-    .logo-circle {
-        width: 280px;
-        height: 280px;
-        background: #ffffff;
-        border-radius: 50%;
-        display: flex;
-        flex-direction: column;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 20px 60px rgba(0,0,0,0.06);
-        margin-bottom: 3.5rem;
-        padding: 40px;
-        border: 1px solid rgba(255,255,255,0.8);
-        transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-        animation: logoFloat 3s ease-in-out infinite;
+        box-shadow: 0 0 50px rgba(0,0,0,0.5);
     }
 
-    .splash-title {
+    .welcome-title {
+        color: white;
         font-family: 'Playfair Display', serif;
-        font-weight: 700;
-        font-size: 3.5rem;
-        color: #1e3a8a;
-        margin-bottom: 0;
-        letter-spacing: -0.02em;
-        text-align: center;
-        animation: fadeInUp 1s ease-out 0.2s both;
+        font-size: 3rem;
+        font-weight: 900;
+        margin-bottom: 0.5rem;
     }
 
-    .splash-subtitle {
-        font-size: 1.25rem;
-        color: #64748b;
-        margin-top: 5px;
-        text-align: center;
-        font-weight: 400;
-        animation: fadeInUp 1s ease-out 0.4s both;
-    }
-
-    .tap-hint {
-        position: absolute;
-        bottom: 80px;
+    .welcome-tagline {
         color: #94a3b8;
-        font-weight: 700;
-        letter-spacing: 0.15em;
+        font-size: 1.2rem;
+        letter-spacing: 0.1em;
+    }
+
+    .enter-btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 1rem 2.5rem;
+        background: white;
+        color: #0f172a;
+        text-decoration: none !important;
+        border-radius: 100px;
+        font-weight: 800;
         text-transform: uppercase;
-        font-size: 0.8rem;
-        animation: pulse 2s infinite;
+        letter-spacing: 0.1em;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        z-index: 20;
+    }
+
+    .enter-btn:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 20px rgba(99, 102, 241, 0.5);
+        background: #6366f1;
+        color: white;
+    }
+
+    .btn-icon {
+        margin-left: 10px;
+        transition: transform 0.3s ease;
+    }
+
+    .enter-btn:hover .btn-icon {
+        transform: translateX(5px);
+    }
+
+    /* BACKGROUND SHAPES */
+    .bg-shape {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(100px);
+        opacity: 0.15;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    .shape-1 {
+        width: 600px;
+        height: 600px;
+        background: #6366f1;
+        top: -100px;
+        right: -100px;
+    }
+
+    .shape-2 {
+        width: 500px;
+        height: 500px;
+        background: #10b981;
+        bottom: -100px;
+        left: -100px;
+    }
+
+    /* HEADER & LOGIN */
+    .splash-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.4) 0%, rgba(15, 23, 42, 0.9) 100%);
+        z-index: 2;
+        pointer-events: none;
+    }
+
+    .splash-header {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100%;
+        padding: 2rem 3rem;
+        display: flex;
+        justify-content: flex-end;
+        z-index: 100;
+        pointer-events: none;
+    }
+
+    .login-trigger {
+        color: #94a3b8;
+        text-decoration: none !important;
+        font-weight: 700;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 0.75rem 1.5rem;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        border-radius: 100px;
+        transition: all 0.3s ease;
+        pointer-events: auto;
+    }
+
+    .login-trigger:hover {
+        color: white;
+        border-color: #6366f1;
+        background: rgba(99, 102, 241, 0.1);
+        transform: translateY(-2px);
     }
 
     /* ANIMATIONS */
-    @@keyframes logoFloat {
-        0%, 100% { transform: translateY(0) scale(1); }
-        50% { transform: translateY(-10px) scale(1.02); }
+    .animate-down {
+        animation: fadeInDown 1s ease-out both;
     }
 
-    @@keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(20px); }
+    @@keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-30px); }
         to { opacity: 1; transform: translateY(0); }
     }
 
-    @@keyframes pulse {
-        0%, 100% { opacity: 0.3; }
-        50% { opacity: 1; }
+    .animate-zoom {
+        animation: zoomIn 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    .animate-up {
+        animation: fadeInUp 1s ease-out 0.5s both;
+    }
+
+    .animate-up-delayed {
+        animation: fadeInUp 1s ease-out 0.8s both;
+    }
+
+    .animate-up-delayed-more {
+        animation: fadeInUp 1s ease-out 1.1s both;
+    }
+
+    @@keyframes zoomIn {
+        from { opacity: 0; transform: scale(0.5); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
     }
 </style>
-
-<!-- GOOGLE FONTS -->
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
-
-<div class="splash-container" id="splash-trigger">
-    @if (!User.Identity!.IsAuthenticated)
-    {
-        <!-- ADMIN ACCESS BUTTON -->
-        <a asp-area="Identity" asp-page="/Account/Login" class="splash-login-btn">
-            <i class="bi bi-shield-lock-fill"></i>
-            <span>STAF / ADMIN HUB</span>
-        </a>
-
-        <!-- LOGO CIRCLE -->
-        <div class="logo-circle">
-            <img src="~/images/safe_logo_final.png" alt="Safe Logo" style="max-width: 100%; height: auto;" />
-        </div>
-
-        <div>
-            <h1 class="splash-title">Bridging the Community</h1>
-            <p class="splash-subtitle">Closer to You</p>
-        </div>
-
-        <div class="tap-hint">Tap screen to enter portal</div>
-    }
-    else
-    {
-        <!-- LOGGED IN VIEW -->
-        <div class="text-center" style="cursor: default;">
-            <div class="logo-circle mx-auto">
-                 <img src="~/images/safe_logo_final.png" alt="Safe Logo" style="max-width: 100%; height: auto;" />
-            </div>
-            <h2 class="fw-bold text-primary mb-3">System Online</h2>
-            <p class="text-muted mb-4">Command center authenticated.</p>
-            <div class="d-flex justify-content-center gap-3">
-                <a href="@(User.IsInRole("SuperAdmin") ? Url.Action("Dashboard", "SuperAdmin") : Url.Action("Index", "Home"))" class="btn btn-premium px-5 rounded-pill shadow-lg">
-                    Enter Dashboard
-                </a>
-                <a asp-controller="Home" asp-action="ResidentHub" class="btn btn-outline-secondary px-5 rounded-pill">
-                    Public Portal
-                </a>
-            </div>
-        </div>
-    }
-</div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const trigger = document.getElementById('splash-trigger');
-
-        if (trigger && !@User.Identity.IsAuthenticated.ToString().ToLower()) {
-            trigger.addEventListener('click', function(e) {
-                // Ensure we haven't clicked the login button
-                if (!e.target.closest('.splash-login-btn')) {
-                    window.location.href = '@Url.Action("ResidentHub", "Home")';
-                }
-            });
-        }
-    });
-</script>

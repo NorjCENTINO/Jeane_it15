@@ -30,18 +30,20 @@ namespace Safe_Final_Project.Controllers
             _auditService = auditService;
         }
 
-        // PUBLIC HOME PAGE
+        // SPLASH SCREEN
         [AllowAnonymous]
         public IActionResult Index()
         {
             return View();
         }
 
+        // RESIDENT WATCHER (MAIN PORTAL)
         [AllowAnonymous]
-        public IActionResult ResidentHub()
+        public IActionResult ResidentWatcher()
         {
             return View();
         }
+
 
         [AllowAnonymous]
         public IActionResult Policies()
@@ -59,6 +61,36 @@ namespace Safe_Final_Project.Controllers
         public IActionResult PublicReports()
         {
             return View();
+        }
+
+        // ⚠️ PUBLIC INCIDENT REPORTING
+        [AllowAnonymous]
+        public IActionResult ReportIncident()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ReportIncident(IncidentReport report)
+        {
+            if (ModelState.IsValid)
+            {
+                report.ReportedDate = DateTime.Now;
+                report.Status = "Reported";
+                // If the user is logged in, we can track them, otherwise it's anonymous
+                report.ReportedBy = User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Anonymous Resident";
+                
+                _context.IncidentReports.Add(report);
+                await _context.SaveChangesAsync();
+
+                await _auditService.LogAsync("Public Submission", "Community Safety", "IncidentReport", report.Id.ToString(), "A new incident was reported via the public portal.");
+                
+                TempData["Success"] = "Thank you! Your report has been submitted successfully. Our team will review it shortly.";
+                return RedirectToAction(nameof(ResidentWatcher));
+            }
+            return View(report);
         }
 
         // =============================================
@@ -80,44 +112,31 @@ namespace Safe_Final_Project.Controllers
             {
                 stats = new
                 {
-                    pendingRequests = await _context.ResourceRequests.CountAsync(r => r.Status == "Pending"),
-                    approvedRequests = await _context.ResourceRequests.CountAsync(r => r.Status == "Approved"),
-                    rejectedRequests = await _context.ResourceRequests.CountAsync(r => r.Status == "Rejected"),
+                    totalRisks = await _context.RiskRecords.CountAsync(),
+                    totalCompliance = await _context.ComplianceRecords.CountAsync(),
+                    totalIncidents = await _context.IncidentReports.CountAsync(),
                     totalUsers = await _context.Users.CountAsync(),
                     totalAuditLogs = await _context.AuditLogs.CountAsync()
                 };
             }
-            else if (mainRole == "Chairman")
+            else if (mainRole == "Admin" || mainRole == "Chairman")
             {
                 stats = new
                 {
-                    totalRequests = await _context.ResourceRequests.CountAsync(r => r.BranchId == user.BranchId),
-                    approvedRequests = await _context.ResourceRequests.CountAsync(r => r.BranchId == user.BranchId && (r.Status == "Approved" || r.Status == "ToReceive" || r.Status == "Partially Received" || r.Status == "Completed")),
-                    rejectedRequests = await _context.ResourceRequests.CountAsync(r => r.BranchId == user.BranchId && r.Status == "Rejected"),
-                    pendingApprovals = await _context.ResourceRequests.CountAsync(r => r.BranchId == user.BranchId && (r.Status == "Pending" || r.Status == "ForChairman")),
-                    totalSpending = await _context.Invoices.Where(i => i.BranchId == user.BranchId && i.PaymentStatus == "Paid").SumAsync(i => i.TotalAmount),
-                    paidInvoices = await _context.Invoices.CountAsync(i => i.BranchId == user.BranchId && i.PaymentStatus == "Paid"),
-                    unpaidInvoices = await _context.Invoices.CountAsync(i => i.BranchId == user.BranchId && i.PaymentStatus == "Unpaid")
-                };
-            }
-            else if (mainRole == "Treasurer")
-            {
-                stats = new
-                {
-                    pendingRequests = await _context.ResourceRequests.CountAsync(r => r.BranchId == user.BranchId && (r.Status == "Pending" || r.Status == "Approved") && !r.IsArchived),
-                    unpaidInvoices = await _context.Invoices.CountAsync(i => i.BranchId == user.BranchId && i.PaymentStatus == "Unpaid"),
-                    paidInvoices = await _context.Invoices.CountAsync(i => i.BranchId == user.BranchId && i.PaymentStatus == "Paid"),
-                    unpaidAmount = await _context.Invoices.Where(i => i.BranchId == user.BranchId && i.PaymentStatus == "Unpaid").SumAsync(i => i.TotalAmount),
-                    paidAmount = await _context.Invoices.Where(i => i.BranchId == user.BranchId && i.PaymentStatus == "Paid").SumAsync(i => i.TotalAmount),
-                    totalRevenue = await _context.Invoices.Where(i => i.BranchId == user.BranchId).SumAsync(i => i.TotalAmount)
+                    totalStaff = await _context.Users.CountAsync(u => u.BranchId == user.BranchId),
+                    activeRisks = await _context.RiskRecords.CountAsync(r => r.BranchId == user.BranchId && r.Level != "Low"),
+                    pendingCompliance = await _context.ComplianceRecords.CountAsync(c => c.BranchId == user.BranchId && c.Status != "Compliant"),
+                    openIncidents = await _context.IncidentReports.CountAsync(i => i.BranchId == user.BranchId && i.Status != "Resolved"),
+                    totalPolicies = await _context.BarangayPolicies.CountAsync(p => p.BranchId == user.BranchId && p.IsActive)
                 };
             }
             else if (mainRole == "Staff")
             {
                 stats = new
                 {
-                    myPendingRequests = await _context.ResourceRequests.CountAsync(r => r.UserId == user.Id && r.Status == "Pending"),
-                    myTotalRequests = await _context.ResourceRequests.CountAsync(r => r.UserId == user.Id)
+                    myRisks = await _context.RiskRecords.CountAsync(r => r.BranchId == user.BranchId),
+                    myIncidents = await _context.IncidentReports.CountAsync(i => i.BranchId == user.BranchId),
+                    myCompliance = await _context.ComplianceRecords.CountAsync(c => c.BranchId == user.BranchId)
                 };
             }
             else
@@ -150,8 +169,8 @@ namespace Safe_Final_Project.Controllers
 
             await _signInManager.SignOutAsync();
 
-            // 🔥 ALWAYS go to Login
-            return Redirect("/Identity/Account/Login");
+            // 🔥 Go to Public Portal instead of login
+            return RedirectToAction(nameof(ResidentWatcher));
         }
 
         [AllowAnonymous]

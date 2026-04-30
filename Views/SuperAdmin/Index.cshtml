@@ -53,7 +53,7 @@
 
 <div class="container mt-4">
 
-    @if (ViewBag.SelectedBranchId == null)
+    @if (ViewBag.SelectedBranchId == null && ViewBag.Mode != "admin")
     {
         @* This state is now handled by the Branches view *@
         <script>window.location.href = '@Url.Action("Branches", "SuperAdmin")';</script>

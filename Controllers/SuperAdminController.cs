@@ -106,7 +106,17 @@ namespace Safe_Final_Project.Controllers
                         Label = g.Key, 
                         Value = g.Count() 
                     })
-                    .ToListAsync()
+                    .ToListAsync(),
+
+                TotalActiveRisks = await _context.RiskRecords.CountAsync(r => r.Status == "Active"),
+                TotalOpenIncidents = await _context.IncidentReports.CountAsync(i => i.Status != "Resolved" && i.Status != "Closed"),
+
+                GlobalSafetyPulse = new List<ChartDataPoint>
+                {
+                    new ChartDataPoint { Label = "Active Risks", Value = await _context.RiskRecords.CountAsync(r => r.Status == "Active") },
+                    new ChartDataPoint { Label = "Open Incidents", Value = await _context.IncidentReports.CountAsync(i => i.Status != "Resolved" && i.Status != "Closed") },
+                    new ChartDataPoint { Label = "Compliance Tasks", Value = await _context.ComplianceRecords.CountAsync(c => c.Status != "Compliant") }
+                }
             };
 
             return View(model);
@@ -598,6 +608,35 @@ namespace Safe_Final_Project.Controllers
             await _auditService.LogAsync("Update", "Branch Management", "Branch", id.ToString(), $"Barangay '{branch.BranchName}' was {status}.");
 
             return RedirectToAction(nameof(Branches));
+        }
+        // ============================
+        // 📊 GLOBAL OPERATIONAL OVERSIGHT
+        // ============================
+        public async Task<IActionResult> AllRisks()
+        {
+            var risks = await _context.RiskRecords
+                .Include(r => r.Branch)
+                .OrderByDescending(r => r.Level)
+                .ToListAsync();
+            return View(risks);
+        }
+
+        public async Task<IActionResult> AllCompliance()
+        {
+            var compliance = await _context.ComplianceRecords
+                .Include(c => c.Branch)
+                .OrderByDescending(c => c.LastUpdated)
+                .ToListAsync();
+            return View(compliance);
+        }
+
+        public async Task<IActionResult> AllIncidents()
+        {
+            var incidents = await _context.IncidentReports
+                .Include(i => i.Branch)
+                .OrderByDescending(i => i.ReportedDate)
+                .ToListAsync();
+            return View(incidents);
         }
     }
 }

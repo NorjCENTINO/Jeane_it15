@@ -1,0 +1,114 @@
+@model IEnumerable<Safe_Final_Project.Models.IncidentReport>
+@{
+    ViewData["Title"] = "Incident Reports";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Incident Management</h1>
+            <p class="text-muted">Record and track incidents reported in the community.</p>
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addIncidentModal">
+            <i class="bi bi-plus-circle me-1"></i> Record Incident
+        </button>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Report ID</th>
+                            <th>Title</th>
+                            <th>Status</th>
+                            <th>Priority</th>
+                            <th>Date Reported</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var incident in Model)
+                        {
+                            <tr>
+                                <td>#@incident.Id</td>
+                                <td class="fw-bold">@incident.Title</td>
+                                <td>
+                                    <span class="badge @(incident.Status == "Resolved" ? "bg-success" : (incident.Status == "In Progress" ? "bg-info" : "bg-warning"))">
+                                        @incident.Status
+                                    </span>
+                                </td>
+                                <td>
+                                     <span class="badge @(incident.Severity == "High" || incident.Severity == "Critical" ? "bg-danger" : (incident.Severity == "Medium" ? "bg-warning" : "bg-info"))">
+                                         @incident.Severity
+                                     </span>
+                                 </td>
+                                <td>@incident.ReportedDate.ToString("MMM dd, yyyy HH:mm")</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Incident Modal -->
+<div class="modal fade" id="addIncidentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="CreateIncident" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Record Community Incident</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Incident Title</label>
+                        <input name="Title" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Location</label>
+                        <input name="Location" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Incident Date</label>
+                        <input type="datetime-local" name="IncidentDate" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Details</label>
+                        <textarea name="Description" class="form-control" rows="4" required></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Severity</label>
+                            <select name="Severity" class="form-select">
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                                <option value="Critical">Critical</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Category</label>
+                            <select name="Category" class="form-select">
+                                <option value="Public Safety">Public Safety</option>
+                                <option value="Health">Health</option>
+                                <option value="Infrastructure">Infrastructure</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

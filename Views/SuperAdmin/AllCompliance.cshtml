@@ -1,0 +1,43 @@
+@model IEnumerable<Safe_Final_Project.Models.ComplianceRecord>
+@{
+    ViewData["Title"] = "Global Compliance";
+}
+
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Global Compliance Monitoring</h1>
+        <p class="text-muted">Viewing all compliance statuses across all barangays.</p>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Barangay</th>
+                            <th>Task Title</th>
+                            <th>Status</th>
+                            <th>Due Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var record in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-primary">@record.Branch?.BranchName</td>
+                                <td class="fw-bold">@record.Title</td>
+                                <td>
+                                    <span class="badge @(record.Status == "Compliant" ? "bg-success" : (record.Status == "Pending" ? "bg-warning" : "bg-danger"))">
+                                        @record.Status
+                                    </span>
+                                </td>
+                                <td>@record.NextAuditDate.ToShortDateString()</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

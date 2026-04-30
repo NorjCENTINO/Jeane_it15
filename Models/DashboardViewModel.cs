@@ -1,4 +1,4 @@
-﻿namespace Safe_Final_Project.Models
+namespace Safe_Final_Project.Models
 {
     public class DashboardViewModel
     {
@@ -11,6 +11,10 @@
         public List<ChartDataPoint> BranchActivity { get; set; } = new();
         public List<ChartDataPoint> GlobalSystemActivity { get; set; } = new();
         public List<ChartDataPoint> UserRoleDistribution { get; set; } = new();
+        public List<ChartDataPoint> GlobalSafetyPulse { get; set; } = new();
+
+        public int TotalActiveRisks { get; set; }
+        public int TotalOpenIncidents { get; set; }
 
         // 📅 FILTER STATE
         public int? FilterYear { get; set; }

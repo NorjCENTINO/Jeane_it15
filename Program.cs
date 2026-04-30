@@ -107,11 +107,10 @@ using (var scope = app.Services.CreateScope())
         var defaultBranch = await context.Branches.FirstOrDefaultAsync(b => b.BranchName == "Barangay 22-C");
 
         int? defaultBranchId = defaultBranch?.Id;
-
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
 
-        string[] roles = { "SuperAdmin", "Chairman", "Treasurer", "Staff" };
+        string[] roles = { "SuperAdmin", "Admin", "Staff" };
 
         foreach (var role in roles)
         {
@@ -119,15 +118,40 @@ using (var scope = app.Services.CreateScope())
                 await roleManager.CreateAsync(new IdentityRole(role));
         }
 
+        // Cleanup: Remove nonsense roles/users
+        var treasurerRole = await roleManager.FindByNameAsync("Treasurer");
+        if (treasurerRole != null) await roleManager.DeleteAsync(treasurerRole);
+
+        var chairmanRole = await roleManager.FindByNameAsync("Chairman");
+        if (chairmanRole != null) await roleManager.DeleteAsync(chairmanRole);
+
+        // 🧹 DATABASE CLEANUP - Remove legacy accounts
+        var legacyChairman = await userManager.FindByEmailAsync("Chairman@gmail.com");
+        if (legacyChairman != null) await userManager.DeleteAsync(legacyChairman);
+
+        var legacyTreasurer = await userManager.FindByEmailAsync("Tres@gmail.com");
+        if (legacyTreasurer != null) await userManager.DeleteAsync(legacyTreasurer);
+
+        var resUser = await userManager.FindByEmailAsync("Resident@gmail.com");
+        if (resUser != null) await userManager.DeleteAsync(resUser);
+
         // SUPER ADMIN
-        var superAdmin = await userManager.FindByEmailAsync("admin@gmail.com");
+        var superAdmin = await userManager.FindByEmailAsync("Admin@gmail.com");
+
+        // Cleanup old lowercase admin@gmail.com if it exists
+        var oldSuper = await userManager.FindByEmailAsync("admin@gmail.com");
+        if (oldSuper != null && oldSuper.Email != "Admin@gmail.com")
+        {
+            await userManager.DeleteAsync(oldSuper);
+        }
+
         if (superAdmin == null)
         {
             var user = new ApplicationUser
             {
-                UserName = "admin@gmail.com",
-                Email = "admin@gmail.com",
-                FullName = "System Administrator",
+                UserName = "Admin@gmail.com",
+                Email = "Admin@gmail.com",
+                FullName = "System SuperAdmin",
                 EmailConfirmed = true,
                 BranchId = defaultBranchId
             };
@@ -136,65 +160,48 @@ using (var scope = app.Services.CreateScope())
             if (result.Succeeded)
                 await userManager.AddToRoleAsync(user, "SuperAdmin");
         }
+        else
+        {
+            if (!await userManager.IsInRoleAsync(superAdmin, "SuperAdmin"))
+                await userManager.AddToRoleAsync(superAdmin, "SuperAdmin");
+        }
 
+        // 🔵 ADMIN (Barangay Captain) - Migrated from Chairman
+        string adminEmail = "Captain@gmail.com";
+        string adminPassword = "Admin@123";
 
-    // 🔵 CHAIRMAN
-    string chairmanEmail = "Chairman@gmail.com";
-        string chairmanPassword = "Chairman@123";
+        var adminUser = await userManager.FindByEmailAsync(adminEmail);
 
-        var chairman = await userManager.FindByEmailAsync(chairmanEmail);
-
-        if (chairman == null)
+        if (adminUser == null)
         {
             var user = new ApplicationUser
             {
-                UserName = chairmanEmail,
-                Email = chairmanEmail,
-                FullName = "Emerson Latog",
+                UserName = adminEmail,
+                Email = adminEmail,
+                FullName = "Barangay Captain",
                 EmailConfirmed = true,
                 BranchId = defaultBranchId
             };
 
-            var result = await userManager.CreateAsync(user, chairmanPassword);
+            var result = await userManager.CreateAsync(user, adminPassword);
 
             if (result.Succeeded)
-                await userManager.AddToRoleAsync(user, "Chairman");
+                await userManager.AddToRoleAsync(user, "Admin");
         }
-        else if (chairman.FullName != "Emerson Latog" || chairman.BranchId == null)
+        else
         {
-            chairman.FullName = "Emerson Latog";
-            chairman.BranchId = defaultBranchId;
-            await userManager.UpdateAsync(chairman);
-        }
-
-
-        // 🔵 TREASURER
-        string treasurerEmail = "Tres@gmail.com";
-        string treasurerPassword = "Tres@123";
-
-        var treasurer = await userManager.FindByEmailAsync(treasurerEmail);
-
-        if (treasurer == null)
-        {
-            var user = new ApplicationUser
+            if (adminUser != null)
             {
-                UserName = treasurerEmail,
-                Email = treasurerEmail,
-                FullName = "Aldren Reyes",
-                EmailConfirmed = true,
-                BranchId = defaultBranchId
-            };
-
-            var result = await userManager.CreateAsync(user, treasurerPassword);
-
-            if (result.Succeeded)
-                await userManager.AddToRoleAsync(user, "Treasurer");
-        }
-        else if (treasurer.FullName != "Aldren Reyes" || treasurer.BranchId == null)
-        {
-            treasurer.FullName = "Aldren Reyes";
-            treasurer.BranchId = defaultBranchId;
-            await userManager.UpdateAsync(treasurer);
+                if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
+                {
+                    await userManager.AddToRoleAsync(adminUser, "Admin");
+                }
+                // Explicitly remove SuperAdmin if it exists on this user
+                if (await userManager.IsInRoleAsync(adminUser, "SuperAdmin"))
+                {
+                    await userManager.RemoveFromRoleAsync(adminUser, "SuperAdmin");
+                }
+            }
         }
 
 
@@ -210,7 +217,7 @@ using (var scope = app.Services.CreateScope())
             {
                 UserName = staffEmail,
                 Email = staffEmail,
-                FullName = "Razel Ponce",
+                FullName = "Barangay Staff",
                 EmailConfirmed = true,
                 BranchId = defaultBranchId
             };
@@ -220,11 +227,17 @@ using (var scope = app.Services.CreateScope())
             if (result.Succeeded)
                 await userManager.AddToRoleAsync(user, "Staff");
         }
-        else if (staff.FullName != "Razel Ponce" || staff.BranchId == null)
+        else
         {
-            staff.FullName = "Razel Ponce";
-            staff.BranchId = defaultBranchId;
-            await userManager.UpdateAsync(staff);
+            if (staff.FullName != "Barangay Staff")
+            {
+                staff.FullName = "Barangay Staff";
+                await userManager.UpdateAsync(staff);
+            }
+            if (!await userManager.IsInRoleAsync(staff, "Staff"))
+            {
+                await userManager.AddToRoleAsync(staff, "Staff");
+            }
         }
 
 

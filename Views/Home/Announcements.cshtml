@@ -2,54 +2,124 @@
     ViewData["Title"] = "Barangay Announcements";
 }
 
-<div class="container py-5">
-    <a asp-controller="Home" asp-action="ResidentHub" class="btn btn-light border rounded-pill px-4 mb-4 shadow-sm">
-        <i class="bi bi-arrow-left me-2"></i> Back to Portal
-    </a>
-    <div class="bi-header mb-5">
-        <div class="bi-title-group">
-            <h1 class="display-5 fw-800">Announcements</h1>
-            <p><i class="bi bi-megaphone-fill me-2 text-warning"></i> Staying informed with latest community news</p>
+<div class="portal-wrapper">
+    <!-- HERO SECTION -->
+    <div class="portal-hero-mini">
+        <div class="container">
+            <a asp-controller="Home" asp-action="ResidentWatcher" class="btn-back animate-up">
+                <i class="bi bi-arrow-left"></i> Back to Portal
+            </a>
+            <div class="mt-4">
+                <h1 class="portal-title animate-up">Announcements</h1>
+                <p class="portal-subtitle animate-up-delayed">Staying informed with latest community news</p>
+            </div>
         </div>
+        <!-- DECORATIVE BLOBS -->
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
     </div>
 
-    <div class="row g-4">
-        <!-- Main News -->
-        <div class="col-lg-8">
-            <div class="premium-card mb-4 bg-primary text-white border-0 shadow-lg">
-                <div class="badge bg-warning text-dark mb-3">URGENT</div>
-                <h2 class="fw-bold mb-3">Community Feeding Program</h2>
-                <p class="opacity-75 mb-4">We are hosting a community-wide feeding program this coming Saturday at the Barangay Hall. All residents are invited to participate.</p>
-                <div class="d-flex align-items-center gap-3">
-                    <div class="small fw-bold"><i class="bi bi-calendar-event"></i> April 29, 2026</div>
-                    <div class="small fw-bold"><i class="bi bi-clock"></i> 8:00 AM - 12:00 PM</div>
+    <div class="container py-5">
+        <div class="row g-4">
+            <!-- Main News Feed -->
+            <div class="col-lg-8 animate-up-delayed-more">
+                <div class="urgent-announcement mb-5">
+                    <div class="badge-urgent">URGENT</div>
+                    <h2 class="fw-bold mb-3 text-white">Community Feeding Program</h2>
+                    <p class="text-white opacity-75 mb-4">We are hosting a community-wide feeding program this coming Saturday at the Barangay Hall. All residents are invited to participate in this meaningful event.</p>
+                    <div class="announcement-meta">
+                        <div class="meta-item"><i class="bi bi-calendar-event"></i> April 29, 2026</div>
+                        <div class="meta-item"><i class="bi bi-clock"></i> 8:00 AM - 12:00 PM</div>
+                    </div>
+                </div>
+
+                <h4 class="fw-bold mb-4">Recent Updates</h4>
+                <div class="portal-card mb-4">
+                    <h5 class="fw-bold mb-2">Annual Barangay Assembly</h5>
+                    <p class="text-muted mb-3">Join us for the 2026 State of the Barangay Address. We will discuss the budget allocation, upcoming infrastructure projects, and address community concerns directly with the council.</p>
+                    <div class="text-primary fw-bold small d-flex align-items-center gap-2">
+                        <i class="bi bi-calendar-check"></i> May 15, 2026
+                    </div>
+                </div>
+                
+                <div class="portal-card">
+                    <h5 class="fw-bold mb-2">New Waste Collection Route</h5>
+                    <p class="text-muted mb-3">Please be advised that the waste collection route for Zone 5 has been updated to improve efficiency. Check the updated schedule in the Policies section.</p>
+                    <div class="text-primary fw-bold small d-flex align-items-center gap-2">
+                        <i class="bi bi-calendar-check"></i> April 20, 2026
+                    </div>
                 </div>
             </div>
 
-            <div class="premium-card">
-                <h4 class="fw-bold mb-3">Annual Barangay Assembly</h4>
-                <p class="text-muted small">Join us for the 2026 State of the Barangay Address. We will discuss the budget allocation, upcoming projects, and community concerns.</p>
-                <div class="text-primary fw-bold small"><i class="bi bi-calendar"></i> May 15, 2026</div>
-            </div>
-        </div>
-
-        <!-- Sidebar / Recent -->
-        <div class="col-lg-4">
-            <h5 class="fw-bold mb-4">Quick Updates</h5>
-            <div class="list-group list-group-flush border rounded-4 bg-white shadow-sm overflow-hidden">
-                <div class="list-group-item p-3">
-                    <div class="small fw-bold text-primary mb-1">Health Advisory</div>
-                    <div class="small text-muted">Free flu vaccine shots at the Health Center starting Monday.</div>
-                </div>
-                <div class="list-group-item p-3">
-                    <div class="small fw-bold text-success mb-1">Maintenance</div>
-                    <div class="small text-muted">Street light repair in Zone 4 completed.</div>
-                </div>
-                <div class="list-group-item p-3">
-                    <div class="small fw-bold text-danger mb-1">Holiday Notice</div>
-                    <div class="small text-muted">Barangay Hall will be closed on May 1st (Labor Day).</div>
+            <!-- Sidebar / Quick Feed -->
+            <div class="col-lg-4 animate-up-delayed-more">
+                <div class="sidebar-container">
+                    <h5 class="fw-bold mb-4 px-2">Quick Updates</h5>
+                    <div class="quick-feed">
+                        <div class="feed-item">
+                            <div class="feed-marker bg-primary"></div>
+                            <div class="feed-content">
+                                <div class="feed-title text-primary">Health Advisory</div>
+                                <div class="feed-text">Free flu vaccine shots at the Health Center starting Monday.</div>
+                            </div>
+                        </div>
+                        <div class="feed-item">
+                            <div class="feed-marker bg-success"></div>
+                            <div class="feed-content">
+                                <div class="feed-title text-success">Maintenance</div>
+                                <div class="feed-text">Street light repair in Zone 4 successfully completed.</div>
+                            </div>
+                        </div>
+                        <div class="feed-item">
+                            <div class="feed-marker bg-danger"></div>
+                            <div class="feed-content">
+                                <div class="feed-title text-danger">Holiday Notice</div>
+                                <div class="feed-text">Barangay Hall will be closed on May 1st (Labor Day).</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<style>
+    /* SHARED PORTAL STYLES */
+    .portal-wrapper { background-color: #f8fafc; min-height: 100vh; overflow-x: hidden; position: relative; }
+    .portal-hero-mini { padding: 4rem 0 3rem; background: radial-gradient(circle at 50% 50%, #f1f5f9 0%, #ffffff 100%); position: relative; overflow: hidden; border-bottom: 1px solid #e2e8f0; }
+    .portal-title { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 800; color: #0f172a; margin-bottom: 0.25rem; letter-spacing: -0.02em; }
+    .portal-subtitle { font-size: 0.9rem; color: #64748b; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+    
+    .btn-back { display: inline-flex; align-items: center; gap: 8px; color: #64748b; text-decoration: none; font-weight: 600; font-size: 0.9rem; padding: 0.5rem 1rem; border-radius: 50px; background: white; border: 1px solid #e2e8f0; transition: all 0.2s; }
+    .btn-back:hover { color: #0f172a; border-color: #cbd5e1; transform: translateX(-4px); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+
+    /* ANNOUNCEMENT SPECIFIC */
+    .urgent-announcement { background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); border-radius: 2rem; padding: 3rem; position: relative; overflow: hidden; box-shadow: 0 20px 40px -10px rgba(79, 70, 229, 0.3); }
+    .urgent-announcement::after { content: ''; position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: rgba(255,255,255,0.1); border-radius: 50%; }
+    
+    .badge-urgent { display: inline-block; background: #fbbf24; color: #78350f; font-weight: 800; font-size: 0.75rem; padding: 0.4rem 1rem; border-radius: 50px; margin-bottom: 1.5rem; letter-spacing: 0.1em; }
+    .announcement-meta { display: flex; flex-wrap: wrap; gap: 2rem; }
+    .meta-item { display: flex; align-items: center; gap: 8px; color: white; font-weight: 600; font-size: 0.9rem; opacity: 0.9; }
+
+    .portal-card { background: white; border: 1px solid #e2e8f0; border-radius: 1.25rem; padding: 1.75rem; transition: all 0.3s ease; }
+    .portal-card:hover { border-color: #cbd5e1; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.05); }
+
+    .sidebar-container { background: white; border-radius: 1.5rem; padding: 1.5rem; border: 1px solid #e2e8f0; }
+    .quick-feed { display: flex; flex-direction: column; gap: 1rem; }
+    .feed-item { display: flex; gap: 1rem; padding: 1rem; border-radius: 1rem; transition: background 0.2s; }
+    .feed-item:hover { background: #f8fafc; }
+    .feed-marker { width: 4px; height: 100%; min-height: 40px; border-radius: 4px; }
+    .feed-content { flex: 1; }
+    .feed-title { font-weight: 800; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 2px; }
+    .feed-text { font-size: 0.875rem; color: #64748b; line-height: 1.4; }
+
+    .blob { position: absolute; width: 400px; height: 400px; border-radius: 50%; filter: blur(80px); opacity: 0.3; z-index: -1; }
+    .blob-1 { top: -200px; left: -100px; background: #e0f2fe; }
+    .blob-2 { bottom: -200px; right: -100px; background: #f1f5f9; }
+
+    .animate-up { animation: fadeInUp 0.8s ease-out both; }
+    .animate-up-delayed { animation: fadeInUp 0.8s ease-out 0.2s both; }
+    .animate-up-delayed-more { animation: fadeInUp 0.8s ease-out 0.4s both; }
+    @@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>

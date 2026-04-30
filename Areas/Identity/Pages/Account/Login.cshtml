@@ -1,225 +1,205 @@
 @page
 @model LoginModel
-
 @{
-    ViewData["Title"] = "Secure Access";
+    ViewData["Title"] = "System Authentication";
+    Layout = null;
 }
-
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
-<style>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
     :root {
-        --premium-primary: #0f172a;
-        --premium-accent: #6366f1;
-        --premium-bg: #f8fafc;
-        --premium-card-bg: #ffffff;
-        --premium-border: #e2e8f0;
-        --premium-text-muted: #64748b;
-        --premium-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        --primary: #0f172a;
+        --accent: #6366f1;
+        --glass-bg: rgba(255, 255, 255, 0.8);
+        --glass-border: rgba(255, 255, 255, 0.2);
     }
 
     body {
-        font-family: 'Inter', sans-serif;
-        background-color: var(--premium-bg);
+        font-family: 'Outfit', sans-serif;
+        background: #f8fafc;
         margin: 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
         min-height: 100vh;
-        overflow: hidden;
-    }
-
-    .login-container-fixed {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
         display: flex;
-        justify-content: center;
         align-items: center;
-        z-index: 10000;
-        background: var(--premium-bg);
-    }
-
-    .login-wrapper {
-        width: 100%;
-        max-width: 440px;
-        padding: 20px;
+        justify-content: center;
         position: relative;
+        overflow: hidden;
     }
 
-    /* TOP ICON FOR OTHER USER */
-    .top-action-bar {
+    /* 🌊 DYNAMIC MESH BACKGROUND */
+    .mesh-bg {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background-color: #f8fafc;
+        background-image: 
+            radial-gradient(at 0% 0%, hsla(222,47%,11%,0.15) 0, transparent 50%), 
+            radial-gradient(at 50% 0%, hsla(239,84%,67%,0.1) 0, transparent 50%), 
+            radial-gradient(at 100% 0%, hsla(222,47%,11%,0.15) 0, transparent 50%),
+            radial-gradient(at 0% 100%, hsla(239,84%,67%,0.1) 0, transparent 50%),
+            radial-gradient(at 100% 100%, hsla(222,47%,11%,0.15) 0, transparent 50%);
+        z-index: -1;
+    }
+
+    .login-container {
+        width: 100%;
+        max-width: 460px;
+        padding: 20px;
+        z-index: 10;
+        animation: fadeInScale 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .glass-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: 2.5rem;
+        padding: 3.5rem 3rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+    }
+
+    .back-btn {
         position: absolute;
-        top: -40px;
-        right: 20px;
-        display: flex;
-        gap: 10px;
-    }
-
-    .action-icon-btn {
-        width: 40px;
-        height: 40px;
-        background: #fff;
-        border: 1px solid var(--premium-border);
-        border-radius: 12px;
+        top: -20px;
+        left: 20px;
+        width: 50px;
+        height: 50px;
+        background: white;
+        border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        color: var(--premium-primary);
+        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        color: var(--primary);
+        transition: all 0.3s;
         text-decoration: none;
-        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+
+    .back-btn:hover {
+        transform: translateX(-5px);
+        color: var(--accent);
+    }
+
+    .form-control {
+        border-radius: 1.25rem;
+        border: 2px solid #e2e8f0;
+        padding: 1rem 1.25rem;
+        font-weight: 500;
         transition: all 0.2s;
+        background: rgba(255,255,255,0.5);
     }
 
-    .action-icon-btn:hover {
-        transform: translateY(-3px);
-        color: var(--premium-accent);
-        border-color: var(--premium-accent);
-    }
-
-    .login-card {
-        background: var(--premium-card-bg);
-        border: 1px solid var(--premium-border);
-        border-radius: 1.5rem;
-        overflow: hidden;
-        box-shadow: var(--premium-shadow);
-    }
-
-    .login-header {
-        padding: 3rem 2rem 2rem;
-        background: #ffffff;
-        text-align: center;
-    }
-
-    .login-logo-link {
-        display: inline-block;
-        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .login-logo-link:hover {
-        transform: scale(1.05);
-    }
-
-    .login-body {
-        padding: 0 2.5rem 3rem;
-    }
-
-    .form-floating > .form-control {
-        border-radius: 1rem;
-        border: 2px solid var(--premium-border);
-        height: 60px;
-    }
-
-    .form-floating > .form-control:focus {
-        border-color: var(--premium-accent);
+    .form-control:focus {
+        background: white;
+        border-color: var(--accent);
         box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
     }
 
-    .btn-login {
-        background: var(--premium-primary);
-        color: #fff;
-        border: none;
-        border-radius: 1rem;
-        padding: 1rem;
+    .btn-auth {
+        background: var(--primary);
+        color: white;
+        border-radius: 1.25rem;
+        padding: 1.1rem;
         font-weight: 700;
         font-size: 1.1rem;
-        letter-spacing: -0.01em;
-        transition: all 0.2s;
-        margin-top: 1rem;
+        border: none;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.3);
     }
 
-    .btn-login:hover {
+    .btn-auth:hover {
         background: #1e293b;
-        transform: translateY(-2px);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-        color: #fff;
+        transform: translateY(-3px);
+        box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.2);
     }
 
-    .forgot-link {
-        color: var(--premium-accent);
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 0.85rem;
+    .input-label {
+        font-size: 0.8rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+        margin-left: 0.5rem;
     }
 
-    .forgot-link:hover {
-        text-decoration: underline;
+    @@keyframes fadeInScale {
+        from { opacity: 0; transform: scale(0.95) translateY(20px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
     }
-</style>
+    </style>
+</head>
+<body>
+    <div class="mesh-bg"></div>
 
-<div class="login-container-fixed">
-    <div class="login-wrapper">
-    <!-- BACK TO HOME ICON -->
-    <div class="position-absolute" style="top: -20px; left: 20px;">
-        <a href="/" class="btn btn-light rounded-circle shadow-sm border p-2 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;" title="Back to First Page">
-            <i class="bi bi-arrow-left fs-4 text-primary"></i>
+<div class="login-container">
+    <div class="position-relative">
+        <a href="/" class="back-btn">
+            <i class="bi bi-arrow-left fs-4"></i>
         </a>
-    </div>
+        
+        <div class="glass-card">
+            <div class="text-center mb-5">
+                <img src="~/images/safe_logo_final.png" alt="Logo" style="max-width: 180px; height: auto;" class="mb-4" />
+                <h2 class="fw-800 text-dark mb-1">Welcome Back</h2>
+                <p class="text-muted small fw-500">Please authenticate to continue</p>
+            </div>
 
-    <div class="login-card">
-        <div class="login-header">
-            <a href="/" class="login-logo-link">
-                <img src="~/images/safe_logo_final.png" alt="Safe Logo" style="max-width: 200px; height: auto;" />
-            </a>
-            <h5 class="mt-4 fw-800 text-dark">Access Secure Intelligence</h5>
-            <p class="text-muted small">Precision Resource Planning System</p>
-        </div>
-
-        <div class="login-body">
             <form id="account" method="post">
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small fw-bold" role="alert"></div>
 
-                <div class="form-floating mb-3">
-                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                    <label asp-for="Input.Email" class="text-muted">Email Intelligence Address</label>
-                    <span asp-validation-for="Input.Email" class="text-danger small fw-bold"></span>
+                <div class="mb-4">
+                    <label class="input-label">Email Address</label>
+                    <input asp-for="Input.Email" class="form-control" placeholder="name@example.com" />
+                    <span asp-validation-for="Input.Email" class="text-danger smaller fw-bold mt-1 d-block ms-2"></span>
                 </div>
 
-                <div class="form-floating mb-3 position-relative">
-                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" id="password-input" />
-                    <label asp-for="Input.Password" class="text-muted">Security Access Code</label>
-                    <span asp-validation-for="Input.Password" class="text-danger small fw-bold"></span>
-                    <button type="button" class="btn position-absolute top-50 end-0 translate-middle-y me-2 text-muted" id="toggle-password" style="z-index: 10;">
-                        <i class="bi bi-eye"></i>
-                    </button>
+                <div class="mb-4">
+                    <label class="input-label">Password</label>
+                    <div class="position-relative">
+                        <input asp-for="Input.Password" class="form-control" type="password" id="password-input" placeholder="••••••••" />
+                        <button type="button" class="btn position-absolute top-50 end-0 translate-middle-y me-2 text-muted border-0" id="toggle-password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Input.Password" class="text-danger smaller fw-bold mt-1 d-block ms-2"></span>
                 </div>
 
-                <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-4 px-2">
                     <div class="form-check">
                         <input class="form-check-input" asp-for="Input.RememberMe" />
-                        <label class="form-check-label text-muted small fw-bold">Remember Session</label>
+                        <label class="form-check-label text-muted small fw-bold mt-1">Remember Me</label>
                     </div>
-                    <a id="forgot-password" asp-page="./ForgotPassword" class="forgot-link">Recover Access?</a>
+                    <a id="forgot-password" asp-page="./ForgotPassword" class="text-accent text-decoration-none small fw-bold" style="color: var(--accent);">Forgot?</a>
                 </div>
 
-                <button id="login-submit" type="submit" class="btn btn-login w-100 shadow-sm">
-                    Initialize Authentication
+                <button id="login-submit" type="submit" class="btn btn-auth w-100 mt-2">
+                    Sign In to Portal
                 </button>
             </form>
         </div>
     </div>
 </div>
-</div>
 
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
     <script>
-        document.getElementById('toggle-password').addEventListener('click', function (e) {
-            const passwordInput = document.getElementById('password-input');
+        document.getElementById('toggle-password').addEventListener('click', function () {
+            const input = document.getElementById('password-input');
             const icon = this.querySelector('i');
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                icon.classList.remove('bi-eye');
-                icon.classList.add('bi-eye-slash');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash';
             } else {
-                passwordInput.type = 'password';
-                icon.classList.remove('bi-eye-slash');
-                icon.classList.add('bi-eye');
+                input.type = 'password';
+                icon.className = 'bi bi-eye';
             }
         });
     </script>
-}
+</body>
+</html>

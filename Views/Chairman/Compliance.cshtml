@@ -1,16 +1,16 @@
 @model IEnumerable<Safe_Final_Project.Models.ComplianceRecord>
 @{
-    ViewData["Title"] = "Compliance Records";
+    ViewData["Title"] = "Compliance Monitoring";
 }
 
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h1 class="h3 mb-0 text-gray-800">Compliance Tracking</h1>
-            <p class="text-muted">Monitor regulatory adherence and submission statuses.</p>
+            <h1 class="h3 mb-0 text-gray-800">Compliance Monitoring</h1>
+            <p class="text-muted">Track barangay compliance with policies and regulations.</p>
         </div>
         <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addComplianceModal">
-            <i class="bi bi-plus-circle me-1"></i> Add Compliance Task
+            <i class="bi bi-plus-circle me-1"></i> Add Record
         </button>
     </div>
 
@@ -20,29 +20,61 @@
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
                         <tr>
-                            <th>Task Title</th>
-                            <th>Description</th>
-                            <th>Status</th>
+                            <th>Title</th>
+                            <th>Requirement Type</th>
+                            <th>Assigned To</th>
                             <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var record in Model)
+                        @foreach (var item in Model)
                         {
                             <tr>
-                                <td class="fw-bold">@record.Title</td>
-                                <td>@record.Description</td>
+                                <td class="fw-bold">@item.Title</td>
+                                <td>@item.RequirementType</td>
+                                <td>@item.AssignedTo</td>
+                                <td>@item.DueDate.ToShortDateString()</td>
                                 <td>
-                                    <span class="badge @(record.Status == "Compliant" ? "bg-success" : (record.Status == "Pending" ? "bg-warning" : "bg-danger"))">
-                                        @record.Status
-                                    </span>
+                                    @if(item.Status == "Compliant") {
+                                        <span class="badge bg-success">@item.Status</span>
+                                    } else if(item.Status == "Non-Compliant") {
+                                        <span class="badge bg-danger">@item.Status</span>
+                                    } else if(item.Status == "Pending") {
+                                        <span class="badge bg-warning text-dark">@item.Status</span>
+                                    } else {
+                                        <span class="badge bg-info text-dark">@item.Status</span>
+                                    }
                                 </td>
-                                <td>@record.NextAuditDate.ToShortDateString()</td>
+                                <td>@item.Remarks</td>
                                 <td>
-                                    <button class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></button>
+                                    <div class="btn-group">
+                                        <button class="btn btn-sm btn-outline-primary edit-compliance-btn" 
+                                                data-id="@item.Id"
+                                                data-title="@item.Title"
+                                                data-type="@item.RequirementType"
+                                                data-assigned="@item.AssignedTo"
+                                                data-description="@item.Description"
+                                                data-due="@item.DueDate.ToString("yyyy-MM-dd")"
+                                                data-status="@item.Status"
+                                                data-remarks="@item.Remarks">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <form asp-action="DeleteCompliance" method="post" onsubmit="return confirm('Are you sure you want to delete this compliance record?')">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger ms-1">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr><td colspan="7" class="text-center py-4">No compliance records found.</td></tr>
                         }
                     </tbody>
                 </table>
@@ -54,39 +86,133 @@
 <!-- Add Compliance Modal -->
 <div class="modal fade" id="addComplianceModal" tabindex="-1">
     <div class="modal-dialog">
-        <div class="modal-content">
+        <div class="modal-content border-0 shadow">
             <form asp-action="CreateCompliance" method="post">
-                <div class="modal-header">
-                    <h5 class="modal-title">New Compliance Task</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold">New Compliance Record</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body p-4">
                     <div class="mb-3">
-                        <label class="form-label">Task Title</label>
-                        <input name="Title" class="form-control" required />
+                        <label class="form-label fw-bold small">Compliance Title</label>
+                        <input name="Title" class="form-control" placeholder="Enter requirement title" required />
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">Requirement Type</label>
+                            <input name="RequirementType" class="form-control" placeholder="e.g. DILG Report" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">Assigned To</label>
+                            <input name="AssignedTo" class="form-control" placeholder="Staff Name" required />
+                        </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Description</label>
-                        <textarea name="Description" class="form-control" rows="3" required></textarea>
+                        <label class="form-label fw-bold small">Description</label>
+                        <textarea name="Description" class="form-control" rows="2" placeholder="Brief explanation..." required></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">Due Date</label>
+                            <input type="date" name="DueDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">Status</label>
+                            <select name="Status" class="form-select">
+                                <option value="Pending">Pending</option>
+                                <option value="Under Review">Under Review</option>
+                                <option value="Compliant">Compliant</option>
+                                <option value="Non-Compliant">Non-Compliant</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Initial Status</label>
-                        <select name="Status" class="form-select">
-                            <option value="Pending">Pending</option>
-                            <option value="Non-Compliant">Non-Compliant</option>
-                            <option value="Compliant">Compliant</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Due Date</label>
-                        <input type="date" name="NextAuditDate" class="form-control" required />
+                        <label class="form-label fw-bold small">Remarks</label>
+                        <textarea name="Remarks" class="form-control" rows="2" placeholder="Additional notes..."></textarea>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Create Task</button>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Save Record</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
+
+<!-- Edit Compliance Modal -->
+<div class="modal fade" id="editComplianceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow">
+            <form asp-action="UpdateCompliance" method="post">
+                <input type="hidden" name="Id" id="edit-id" />
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title fw-bold">Edit Compliance Record</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Compliance Title</label>
+                        <input name="Title" id="edit-title" class="form-control" required />
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">Requirement Type</label>
+                            <input name="RequirementType" id="edit-type" class="form-control" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">Assigned To</label>
+                            <input name="AssignedTo" id="edit-assigned" class="form-control" required />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Description</label>
+                        <textarea name="Description" id="edit-description" class="form-control" rows="2" required></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">Due Date</label>
+                            <input type="date" name="DueDate" id="edit-due" class="form-control" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold small">Status</label>
+                            <select name="Status" id="edit-status" class="form-select">
+                                <option value="Pending">Pending</option>
+                                <option value="Under Review">Under Review</option>
+                                <option value="Compliant">Compliant</option>
+                                <option value="Non-Compliant">Non-Compliant</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Remarks</label>
+                        <textarea name="Remarks" id="edit-remarks" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-info rounded-pill px-4 text-white">Update Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.edit-compliance-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.getElementById('edit-id').value = this.dataset.id;
+                document.getElementById('edit-title').value = this.dataset.title;
+                document.getElementById('edit-type').value = this.dataset.type;
+                document.getElementById('edit-assigned').value = this.dataset.assigned;
+                document.getElementById('edit-description').value = this.dataset.description;
+                document.getElementById('edit-due').value = this.dataset.due;
+                document.getElementById('edit-status').value = this.dataset.status;
+                document.getElementById('edit-remarks').value = this.dataset.remarks;
+                
+                new bootstrap.Modal(document.getElementById('editComplianceModal')).show();
+            });
+        });
+    </script>
+}

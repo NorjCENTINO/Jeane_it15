@@ -241,3 +241,36 @@ body {
         left: 0;
     }
 }
+
+/* DASHBOARD KPI CARDS */
+.dashboard-wrapper { padding: 1rem 0; }
+.tracking-wider { letter-spacing: 0.1em; }
+.font-serif { font-family: 'Playfair Display', serif; }
+
+.premium-stat-card {
+    background: #ffffff;
+    border: 1px solid var(--premium-border);
+    border-radius: 1.25rem;
+    padding: 1.75rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: 100%;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.premium-stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    border-color: #cbd5e1;
+}
+
+.border-primary-left { border-left: 5px solid #6366f1 !important; }
+.border-warning-left { border-left: 5px solid #f59e0b !important; }
+.border-success-left { border-left: 5px solid #10b981 !important; }
+.border-danger-left { border-left: 5px solid #ef4444 !important; }
+
+.animate-card { opacity: 0; animation: fadeInUp 0.8s ease-out var(--delay) forwards; }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }

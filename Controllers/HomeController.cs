@@ -1,3 +1,4 @@
+using System;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using System.Linq;
@@ -36,7 +37,7 @@ namespace Safe_Final_Project.Controllers
         {
             return View();
         }
-
+ 
         // RESIDENT WATCHER (MAIN PORTAL)
         [AllowAnonymous]
         public IActionResult ResidentWatcher()
@@ -65,8 +66,9 @@ namespace Safe_Final_Project.Controllers
 
         // ⚠️ PUBLIC INCIDENT REPORTING
         [AllowAnonymous]
-        public IActionResult ReportIncident()
+        public async Task<IActionResult> ReportIncident()
         {
+            ViewBag.Branches = await _context.Branches.ToListAsync();
             return View();
         }
 
@@ -75,12 +77,23 @@ namespace Safe_Final_Project.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ReportIncident(IncidentReport report)
         {
+            // Remove properties that we set automatically from validation
+            ModelState.Remove("DateReported");
+            ModelState.Remove("CreatedAt");
+            ModelState.Remove("UpdatedAt");
+
             if (ModelState.IsValid)
             {
-                report.ReportedDate = DateTime.Now;
+                report.DateReported = DateTime.Now;
+                report.DateReported = DateTime.Now; // New
+                report.CreatedAt = DateTime.Now;
+                report.UpdatedAt = DateTime.Now;
                 report.Status = "Reported";
-                // If the user is logged in, we can track them, otherwise it's anonymous
-                report.ReportedBy = User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Anonymous Resident";
+                // If a name was provided in the form, use it. Otherwise, use user identity or "Anonymous Resident"
+                if (string.IsNullOrWhiteSpace(report.ReportedBy))
+                {
+                    report.ReportedBy = User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Anonymous Resident";
+                }
                 
                 _context.IncidentReports.Add(report);
                 await _context.SaveChangesAsync();
@@ -127,7 +140,7 @@ namespace Safe_Final_Project.Controllers
                     activeRisks = await _context.RiskRecords.CountAsync(r => r.BranchId == user.BranchId && r.Level != "Low"),
                     pendingCompliance = await _context.ComplianceRecords.CountAsync(c => c.BranchId == user.BranchId && c.Status != "Compliant"),
                     openIncidents = await _context.IncidentReports.CountAsync(i => i.BranchId == user.BranchId && i.Status != "Resolved"),
-                    totalPolicies = await _context.BarangayPolicies.CountAsync(p => p.BranchId == user.BranchId && p.IsActive)
+                    totalPolicies = await _context.BarangayPolicies.CountAsync(p => p.BranchId == user.BranchId && p.Status == "Active")
                 };
             }
             else if (mainRole == "Staff")

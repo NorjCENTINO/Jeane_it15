@@ -41,11 +41,11 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IAuditService, AuditService>();
 builder.Services.AddScoped<IBranchService, BranchService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
-builder.Services.AddScoped<IBudgetGuardService, BudgetGuardService>();
+
 
 builder.Services.AddScoped<IEmailSender<ApplicationUser>, EmailService>();
 builder.Services.AddScoped<Microsoft.AspNetCore.Identity.UI.Services.IEmailSender, EmailService>();
-builder.Services.AddScoped<InvoicePdfService>();
+
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
@@ -110,7 +110,7 @@ using (var scope = app.Services.CreateScope())
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
 
-        string[] roles = { "SuperAdmin", "Admin", "Staff" };
+        string[] roles = { "SuperAdmin", "Admin", "Chairman", "Staff" };
 
         foreach (var role in roles)
         {
@@ -122,8 +122,7 @@ using (var scope = app.Services.CreateScope())
         var treasurerRole = await roleManager.FindByNameAsync("Treasurer");
         if (treasurerRole != null) await roleManager.DeleteAsync(treasurerRole);
 
-        var chairmanRole = await roleManager.FindByNameAsync("Chairman");
-        if (chairmanRole != null) await roleManager.DeleteAsync(chairmanRole);
+
 
         // 🧹 DATABASE CLEANUP - Remove legacy accounts
         var legacyChairman = await userManager.FindByEmailAsync("Chairman@gmail.com");
@@ -186,15 +185,15 @@ using (var scope = app.Services.CreateScope())
             var result = await userManager.CreateAsync(user, adminPassword);
 
             if (result.Succeeded)
-                await userManager.AddToRoleAsync(user, "Admin");
+                await userManager.AddToRoleAsync(user, "Chairman");
         }
         else
         {
             if (adminUser != null)
             {
-                if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
+                if (!await userManager.IsInRoleAsync(adminUser, "Chairman"))
                 {
-                    await userManager.AddToRoleAsync(adminUser, "Admin");
+                    await userManager.AddToRoleAsync(adminUser, "Chairman");
                 }
                 // Explicitly remove SuperAdmin if it exists on this user
                 if (await userManager.IsInRoleAsync(adminUser, "SuperAdmin"))
@@ -260,19 +259,7 @@ using (var scope = app.Services.CreateScope())
             }
         }
 
-        // =======================
-        // ✅ SEED BUDGETS (FOR DEFAULT BRANCH)
-        // =======================
-        if (defaultBranchId.HasValue && !await context.Budgets.AnyAsync(b => b.BranchId == defaultBranchId))
-        {
-            context.Budgets.AddRange(
-                new Budget { CategoryName = "Office Supplies", MonthlyLimit = 50000, CurrentSpending = 0, BranchId = defaultBranchId.Value },
-                new Budget { CategoryName = "Maintenance", MonthlyLimit = 30000, CurrentSpending = 0, BranchId = defaultBranchId.Value },
-                new Budget { CategoryName = "Events", MonthlyLimit = 100000, CurrentSpending = 0, BranchId = defaultBranchId.Value },
-                new Budget { CategoryName = "Furniture & Equiptment", MonthlyLimit = 75000, CurrentSpending = 0, BranchId = defaultBranchId.Value }
-            );
-            await context.SaveChangesAsync();
-        }
+
 
     }
     catch (Exception ex)

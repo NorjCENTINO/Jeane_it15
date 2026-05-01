@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace Safe_Final_Project.Models
@@ -12,18 +12,19 @@ namespace Safe_Final_Project.Models
         public string Title { get; set; } = string.Empty;
 
         [Required]
-        public string Description { get; set; } = string.Empty;
+        public string Category { get; set; } = "General"; // Ordinance, Resolution, Executive Order, etc.
 
         [Required]
-        public string Category { get; set; } = "General"; // Ordinance, Resolution, Executive Order, etc.
+        public string Description { get; set; } = string.Empty;
 
         public DateTime EffectiveDate { get; set; } = DateTime.Now;
 
-        public bool IsActive { get; set; } = true;
+        public string Status { get; set; } = "Active"; // Active, Archived
 
-        public DateTime CreatedDate { get; set; } = DateTime.Now;
-
-        public DateTime? LastModified { get; set; }
+        public string? CreatedBy { get; set; }
+        
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public DateTime UpdatedAt { get; set; } = DateTime.Now;
 
         public int? BranchId { get; set; }
         public virtual Branch? Branch { get; set; }

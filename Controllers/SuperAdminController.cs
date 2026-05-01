@@ -40,13 +40,13 @@ namespace Safe_Final_Project.Controllers
             // But usually we want to see "Global" unless filtered.
             
             var auditLogQuery = _context.AuditLogs.AsQueryable();
-            var resourceRequestQuery = _context.ResourceRequests.AsQueryable();
+            var riskQuery = _context.RiskRecords.AsQueryable();
             var userRoleQuery = _context.UserRoles.AsQueryable();
 
             if (year.HasValue)
             {
                 auditLogQuery = auditLogQuery.Where(l => l.Timestamp.Year == year.Value);
-                resourceRequestQuery = resourceRequestQuery.Where(r => r.RequestDate.Year == year.Value);
+                riskQuery = riskQuery.Where(r => r.DateIdentified.Year == year.Value);
                 // UserRole distribution might not be time-dependent in the same way, 
                 // but let's assume we want the current snapshot unless specified otherwise.
             }
@@ -54,7 +54,7 @@ namespace Safe_Final_Project.Controllers
             if (month.HasValue)
             {
                 auditLogQuery = auditLogQuery.Where(l => l.Timestamp.Month == month.Value);
-                resourceRequestQuery = resourceRequestQuery.Where(r => r.RequestDate.Month == month.Value);
+                riskQuery = riskQuery.Where(r => r.DateIdentified.Month == month.Value);
             }
 
             var model = new DashboardViewModel
@@ -72,8 +72,8 @@ namespace Safe_Final_Project.Controllers
 
                 // 💎 GLOBAL BI DATA CALCULATIONS
                 
-                // 1. Activity by Branch (Bar Chart)
-                BranchActivity = await resourceRequestQuery
+                // 1. Activity by Branch (Bar Chart) - Now based on Risks
+                BranchActivity = await riskQuery
                     .Include(r => r.Branch)
                     .GroupBy(r => r.Branch.BranchName)
                     .Select(g => new ChartDataPoint { 
@@ -625,7 +625,7 @@ namespace Safe_Final_Project.Controllers
         {
             var compliance = await _context.ComplianceRecords
                 .Include(c => c.Branch)
-                .OrderByDescending(c => c.LastUpdated)
+                .OrderByDescending(c => c.UpdatedAt)
                 .ToListAsync();
             return View(compliance);
         }
@@ -634,7 +634,7 @@ namespace Safe_Final_Project.Controllers
         {
             var incidents = await _context.IncidentReports
                 .Include(i => i.Branch)
-                .OrderByDescending(i => i.ReportedDate)
+                .OrderByDescending(i => i.DateReported)
                 .ToListAsync();
             return View(incidents);
         }

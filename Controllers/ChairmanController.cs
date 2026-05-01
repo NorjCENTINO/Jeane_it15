@@ -43,95 +43,18 @@ namespace Safe_Final_Project.Controllers
         {
             var branchId = _branchService.GetCurrentBranchId();
             
-            var requestQuery = _context.ResourceRequests.Where(r => r.BranchId == branchId);
-            var invoiceQuery = _context.Invoices.Where(i => i.BranchId == branchId);
-
-            if (startDate.HasValue)
-            {
-                requestQuery = requestQuery.Where(r => r.RequestDate >= startDate.Value);
-                invoiceQuery = invoiceQuery.Where(i => i.CreatedDate >= startDate.Value);
-            }
-            if (endDate.HasValue)
-            {
-                requestQuery = requestQuery.Where(r => r.RequestDate <= endDate.Value);
-                invoiceQuery = invoiceQuery.Where(i => i.CreatedDate <= endDate.Value);
-            }
-
-            var allRequests = requestQuery.ToList();
-            var allInvoices = invoiceQuery.ToList();
-
-            var procurementSummary = new Safe_Final_Project.Models.ProcurementReportViewModel
-            {
-                StartDate = startDate,
-                EndDate = endDate,
-                TotalRequests = allRequests.Count,
-                ApprovedRequests = allRequests.Count(r => r.Status == "Approved" || r.Status == "ToReceive" || r.Status == "Partially Received" || r.Status == "Completed"),
-                RejectedRequests = allRequests.Count(r => r.Status == "Rejected"),
-                PendingRequests = allRequests.Count(r => r.Status == "Pending" || r.Status == "ForChairman"),
-                TotalSpending = allInvoices.Where(i => i.PaymentStatus == "Paid").Sum(i => i.TotalAmount),
-                PaidInvoices = allInvoices.Count(i => i.PaymentStatus == "Paid"),
-                UnpaidInvoices = allInvoices.Count(i => i.PaymentStatus == "Unpaid"),
-
-                SpendingByCategory = allRequests
-                    .Where(r => !string.IsNullOrEmpty(r.Category))
-                    .GroupBy(r => r.Category)
-                    .Select(g => new ChartDataPoint
-                    {
-                        Label = g.Key,
-                        Value = g.Sum(r => r.TotalAmount ?? 0)
-                    })
-                    .OrderByDescending(d => d.Value)
-                    .ToList(),
-
-                MonthlySpendingTrend = (startDate.HasValue && endDate.HasValue) ?
-                    allInvoices
-                        .GroupBy(i => i.CreatedDate.Date)
-                        .Select(g => new ChartDataPoint
-                        {
-                            Label = g.Key.ToString("MMM dd"),
-                            Value = g.Sum(i => i.TotalAmount)
-                        })
-                        .OrderBy(d => DateTime.ParseExact(d.Label, "MMM dd", null))
-                        .ToList()
-                    :
-                    allInvoices
-                        .GroupBy(i => new { i.CreatedDate.Year, i.CreatedDate.Month })
-                        .Select(g => new ChartDataPoint
-                        {
-                            Label = $"{System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedMonthName(g.Key.Month)} {g.Key.Year}",
-                            Value = g.Sum(i => i.TotalAmount)
-                        })
-                        .OrderBy(d => d.Label)
-                        .Take(12)
-                        .ToList(),
-
-                RequestStatusDistribution = new List<ChartDataPoint>
-                {
-                    new ChartDataPoint { Label = "Approved", Value = allRequests.Count(r => r.Status == "Approved" || r.Status == "Completed") },
-                    new ChartDataPoint { Label = "Pending", Value = allRequests.Count(r => r.Status == "Pending" || r.Status == "ForChairman") },
-                    new ChartDataPoint { Label = "Rejected", Value = allRequests.Count(r => r.Status == "Rejected") }
-                },
-
-                RecentApprovals = allRequests
-                    .Where(r => r.Status == "Approved" || r.Status == "Completed")
-                    .OrderByDescending(r => r.DecisionDate)
-                    .Take(5)
-                    .ToList()
-            };
-
             // ✅ CHAIRMAN DASHBOARD MODEL
             var dashboardModel = new ChairmanDashboardViewModel
             {
-                ProcurementSummary = procurementSummary,
                 TotalStaff = await _userManager.Users.CountAsync(u => u.BranchId == branchId),
                 ActiveRisks = await _context.RiskRecords.CountAsync(r => r.BranchId == branchId && r.Level != "Low"),
                 OpenIncidents = await _context.IncidentReports.CountAsync(i => i.BranchId == branchId && i.Status != "Resolved" && i.Status != "Closed"),
                 PendingCompliance = await _context.ComplianceRecords.CountAsync(c => c.BranchId == branchId && c.Status != "Compliant"),
-                TotalPolicies = await _context.BarangayPolicies.CountAsync(p => p.BranchId == branchId && p.IsActive),
+                TotalPolicies = await _context.BarangayPolicies.CountAsync(p => p.BranchId == branchId && p.Status == "Active"),
                 
-                RecentRisks = await _context.RiskRecords.Where(r => r.BranchId == branchId).OrderByDescending(r => r.LastAssessment).Take(5).ToListAsync(),
-                RecentIncidents = await _context.IncidentReports.Where(i => i.BranchId == branchId).OrderByDescending(i => i.ReportedDate).Take(5).ToListAsync(),
-                RecentPolicies = await _context.BarangayPolicies.Where(p => p.BranchId == branchId).OrderByDescending(p => p.CreatedDate).Take(5).ToListAsync()
+                RecentRisks = await _context.RiskRecords.Where(r => r.BranchId == branchId).OrderByDescending(r => r.DateIdentified).Take(5).ToListAsync(),
+                RecentIncidents = await _context.IncidentReports.Where(i => i.BranchId == branchId).OrderByDescending(i => i.DateReported).Take(5).ToListAsync(),
+                RecentPolicies = await _context.BarangayPolicies.Where(p => p.BranchId == branchId).OrderByDescending(p => p.CreatedAt).Take(5).ToListAsync()
             };
 
             ViewBag.StartDate = startDate?.ToString("yyyy-MM-dd");
@@ -146,284 +69,22 @@ namespace Safe_Final_Project.Controllers
         }
 
         // ===============================
-        // ✅ VIEW REQUESTS FOR APPROVAL
+        // 📊 REPORTS MODULE (General)
         // ===============================
-        public IActionResult ForApproval(int page = 1)
+        public async Task<IActionResult> Reports()
         {
-            int pageSize = 10;
-            if (page < 1) page = 1;
-
             var branchId = _branchService.GetCurrentBranchId();
-
-
-            var query = _context.ResourceRequests
-                .Include(r => r.User)
-                .Include(r => r.ForwardedByUser)
-                .Where(r => r.BranchId == branchId && r.Status == "ForChairman");
-
-
-            var totalRecords = query.Count();
-
-            var requests = query
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
-
-            var model = new ResourceRequestViewModel
+            var dashboardModel = new ChairmanDashboardViewModel
             {
-                Requests = requests,
-                PageNumber = page,
-                PageSize = pageSize,
-                TotalRecords = totalRecords,
-                ControllerName = "Chairman",
-                ActionName = "ForApproval"
+                TotalStaff = await _userManager.Users.CountAsync(u => u.BranchId == branchId),
+                ActiveRisks = await _context.RiskRecords.CountAsync(r => r.BranchId == branchId && r.Level != "Low"),
+                OpenIncidents = await _context.IncidentReports.CountAsync(i => i.BranchId == branchId && i.Status != "Resolved" && i.Status != "Closed"),
+                PendingCompliance = await _context.ComplianceRecords.CountAsync(c => c.BranchId == branchId && c.Status != "Compliant"),
+                TotalPolicies = await _context.BarangayPolicies.CountAsync(p => p.BranchId == branchId && p.Status == "Active")
             };
 
-            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
-            {
-                return PartialView("_ForApprovalTable", model);
-            }
-
-            return View(model);
+            return View(dashboardModel);
         }
-
-        // ===============================
-        // ✅ APPROVE REQUEST
-        // ===============================
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Approve(int id)
-        {
-            var branchId = _branchService.GetCurrentBranchId();
-            var request = await _context.ResourceRequests
-                .FirstOrDefaultAsync(r => r.Id == id && r.BranchId == branchId);
-
-            if (request == null || request.Status != "ForChairman")
-
-                return BadRequest();
-
-            request.Status = "Approved";
-            request.DecisionDate = DateTime.Now;
-
-            _context.SaveChanges();
-
-            // ✅ AUDIT LOG
-            await _auditService.LogAsync(
-                "Approve",
-                "Purchase Requisition",
-                "ResourceRequest",
-                id.ToString(),
-                $"Request '{request.ItemName}' (Qty: {request.Quantity}) approved by Chairman"
-            );
-
-            return RedirectToAction(nameof(ForApproval));
-        }
-
-        // ===============================
-        // ❌ REJECT REQUEST
-        // ===============================
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Reject(int id)
-        {
-            var branchId = _branchService.GetCurrentBranchId();
-            var request = await _context.ResourceRequests
-                .FirstOrDefaultAsync(r => r.Id == id && r.BranchId == branchId);
-
-            if (request == null || request.Status != "ForChairman")
-
-                return BadRequest();
-
-            request.Status = "Rejected";
-            request.DecisionDate = DateTime.Now;
-
-            _context.SaveChanges();
-
-            // ✅ AUDIT LOG
-            await _auditService.LogAsync(
-                "Reject",
-                "Purchase Requisition",
-                "ResourceRequest",
-                id.ToString(),
-                $"Request '{request.ItemName}' (Qty: {request.Quantity}) rejected by Chairman"
-            );
-
-            return RedirectToAction(nameof(ForApproval));
-        }
-
-        // ===============================
-        // 📋 VIEW REJECTED ONLY
-        // ===============================
-        public IActionResult RejectedCompleted(int page = 1)
-        {
-            int pageSize = 10;
-            if (page < 1) page = 1;
-
-            var branchId = _branchService.GetCurrentBranchId();
-
-
-            var query = _context.ResourceRequests
-                .Include(r => r.User)
-                .Where(r => r.BranchId == branchId && (r.Status == "Rejected" || r.Status == "Completed") && !r.IsArchived);
-
-
-            var totalRecords = query.Count();
-
-            var requests = query
-                .OrderByDescending(r => r.DecisionDate)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
-
-            var model = new ResourceRequestViewModel
-            {
-                Requests = requests,
-                PageNumber = page,
-                PageSize = pageSize,
-                TotalRecords = totalRecords,
-                ControllerName = "Chairman",
-                ActionName = "RejectedCompleted"
-            };
-
-            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
-            {
-                return PartialView("_RejectedCompletedTable", model);
-            }
-
-            return View(model);
-        }
-
-        // ===============================
-        // 📊 PROCUREMENT REPORTS
-        // ===============================
-        public IActionResult Reports()
-        {
-            var branchId = _branchService.GetCurrentBranchId();
-            var allRequests = _context.ResourceRequests
-                .Where(r => r.BranchId == branchId).ToList();
-            var allInvoices = _context.Invoices
-                .Where(i => i.BranchId == branchId).ToList();
-
-
-            var model = new Safe_Final_Project.Models.ProcurementReportViewModel
-            {
-                TotalRequests = allRequests.Count,
-                ApprovedRequests = allRequests.Count(r => r.Status == "Approved" || r.Status == "ToReceive" || r.Status == "Partially Received" || r.Status == "Completed"),
-                RejectedRequests = allRequests.Count(r => r.Status == "Rejected"),
-                PendingRequests = allRequests.Count(r => r.Status == "Pending" || r.Status == "ForChairman"),
-                TotalSpending = allInvoices.Where(i => i.PaymentStatus == "Paid").Sum(i => i.TotalAmount),
-                PaidInvoices = allInvoices.Count(i => i.PaymentStatus == "Paid"),
-                UnpaidInvoices = allInvoices.Count(i => i.PaymentStatus == "Unpaid")
-            };
-
-            return View(model);
-        }
-
-        // ===============================
-        // 📦 ARCHIVE
-        // ===============================
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Archive(int id)
-        {
-            var branchId = _branchService.GetCurrentBranchId();
-            var request = await _context.ResourceRequests
-                .FirstOrDefaultAsync(r => r.Id == id && r.BranchId == branchId);
-
-            if (request == null)
-
-                return NotFound();
-
-            if (request.Status != "Completed" && request.Status != "Rejected")
-                return BadRequest("Only Completed or Rejected requests can be archived.");
-
-            request.IsArchived = true;
-            request.ArchivedDate = DateTime.Now;
-            _context.SaveChanges();
-
-            // ✅ AUDIT LOG
-            await _auditService.LogAsync(
-                "Archive",
-                "Purchase Requisition",
-                "ResourceRequest",
-                id.ToString(),
-                $"Request '{request.ItemName}' archived by Chairman"
-            );
-
-            TempData["Success"] = "Request archived successfully.";
-            return RedirectToAction(nameof(RejectedCompleted));
-        }
-
-        // 📦 UNARCHIVE
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Unarchive(int id)
-        {
-            var branchId = _branchService.GetCurrentBranchId();
-            var request = await _context.ResourceRequests
-                .FirstOrDefaultAsync(r => r.Id == id && r.BranchId == branchId);
-
-            if (request == null)
-
-                return NotFound();
-
-            request.IsArchived = false;
-            request.ArchivedDate = null;
-            _context.SaveChanges();
-
-            // ✅ AUDIT LOG
-            await _auditService.LogAsync(
-                "Unarchive",
-                "Purchase Requisition",
-                "ResourceRequest",
-                id.ToString(),
-                $"Request '{request.ItemName}' restored from archive by Chairman"
-            );
-
-            TempData["Success"] = "Request restored from archive.";
-            return RedirectToAction(nameof(ArchivedList));
-        }
-
-        // 📦 VIEW ARCHIVED LIST
-        public IActionResult ArchivedList(int page = 1)
-        {
-            int pageSize = 10;
-            if (page < 1) page = 1;
-
-            var branchId = _branchService.GetCurrentBranchId();
-
-
-            var query = _context.ResourceRequests
-                .Include(r => r.User)
-                .Where(r => r.BranchId == branchId && r.IsArchived);
-
-
-            var totalRecords = query.Count();
-
-            var archived = query
-                .OrderByDescending(r => r.ArchivedDate)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
-
-            var model = new ResourceRequestViewModel
-            {
-                Requests = archived,
-                PageNumber = page,
-                PageSize = pageSize,
-                TotalRecords = totalRecords,
-                ControllerName = "Chairman",
-                ActionName = "ArchivedList"
-            };
-
-            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
-            {
-                return PartialView("_ArchivedListTable", model);
-            }
-
-            return View(model);
-        }
-
         // ===============================
         // 👥 PERSONNEL MANAGEMENT
         // ===============================
@@ -450,6 +111,49 @@ namespace Safe_Final_Project.Controllers
             return View(staffWithRoles);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateStaff(AddAdminViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                // Re-load the personnel list if validation fails
+                return await Personnel();
+            }
+
+            var existingUser = await _userManager.FindByEmailAsync(model.Email);
+            if (existingUser != null)
+            {
+                TempData["Error"] = "A user with this email already exists.";
+                return RedirectToAction(nameof(Personnel));
+            }
+
+            var branchId = _branchService.GetCurrentBranchId();
+            var user = new ApplicationUser
+            {
+                UserName = model.Email,
+                Email = model.Email,
+                EmailConfirmed = true,
+                FullName = model.FullName,
+                BranchId = branchId
+            };
+
+            var result = await _userManager.CreateAsync(user, model.Password);
+            if (result.Succeeded)
+            {
+                await _userManager.AddToRoleAsync(user, "Staff");
+                await _auditService.LogAsync("Create", "Personnel Management", "ApplicationUser", user.Id, $"New Staff account created: {user.Email}");
+
+                TempData["Success"] = "Staff account created successfully.";
+            }
+            else
+            {
+                TempData["Error"] = string.Join(" ", result.Errors.Select(e => e.Description));
+            }
+
+            return RedirectToAction(nameof(Personnel));
+        }
+
         // ===============================
         // 🛡️ RISK MANAGEMENT
         // ===============================
@@ -470,12 +174,47 @@ namespace Safe_Final_Project.Controllers
             if (ModelState.IsValid)
             {
                 risk.BranchId = _branchService.GetCurrentBranchId();
+                risk.DateIdentified = DateTime.Now;
                 _context.RiskRecords.Add(risk);
                 await _context.SaveChangesAsync();
                 await _auditService.LogAsync("Create", "Operational Oversight", "RiskRecord", risk.Id.ToString(), $"New risk record created: {risk.Title}");
                 return RedirectToAction(nameof(Risks));
             }
             return View("Risks", await _context.RiskRecords.Where(r => r.BranchId == _branchService.GetCurrentBranchId()).ToListAsync());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateRisk(RiskRecord risk)
+        {
+            var existing = await _context.RiskRecords.FindAsync(risk.Id);
+            if (existing == null) return NotFound();
+
+            existing.Title = risk.Title;
+            existing.Category = risk.Category;
+            existing.Location = risk.Location;
+            existing.Description = risk.Description;
+            existing.Likelihood = risk.Likelihood;
+            existing.Impact = risk.Impact;
+            existing.Status = risk.Status;
+
+            await _context.SaveChangesAsync();
+            await _auditService.LogAsync("Update", "Operational Oversight", "RiskRecord", risk.Id.ToString(), $"Risk record updated: {risk.Title}");
+            return RedirectToAction(nameof(Risks));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteRisk(int id)
+        {
+            var risk = await _context.RiskRecords.FindAsync(id);
+            if (risk != null)
+            {
+                _context.RiskRecords.Remove(risk);
+                await _context.SaveChangesAsync();
+                await _auditService.LogAsync("Delete", "Operational Oversight", "RiskRecord", id.ToString(), $"Risk record deleted: {risk.Title}");
+            }
+            return RedirectToAction(nameof(Risks));
         }
 
         // ===============================
@@ -505,6 +244,40 @@ namespace Safe_Final_Project.Controllers
             return View("Compliance", await _context.ComplianceRecords.Where(c => c.BranchId == _branchService.GetCurrentBranchId()).ToListAsync());
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateCompliance(ComplianceRecord record)
+        {
+            var existing = await _context.ComplianceRecords.FindAsync(record.Id);
+            if (existing == null) return NotFound();
+
+            existing.Title = record.Title;
+            existing.RequirementType = record.RequirementType;
+            existing.AssignedTo = record.AssignedTo;
+            existing.Description = record.Description;
+            existing.DueDate = record.DueDate;
+            existing.Status = record.Status;
+            existing.Remarks = record.Remarks;
+
+            await _context.SaveChangesAsync();
+            await _auditService.LogAsync("Update", "Operational Oversight", "ComplianceRecord", record.Id.ToString(), $"Compliance record updated: {record.Title}");
+            return RedirectToAction(nameof(Compliance));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteCompliance(int id)
+        {
+            var record = await _context.ComplianceRecords.FindAsync(id);
+            if (record != null)
+            {
+                _context.ComplianceRecords.Remove(record);
+                await _context.SaveChangesAsync();
+                await _auditService.LogAsync("Delete", "Operational Oversight", "ComplianceRecord", id.ToString(), $"Compliance record deleted: {record.Title}");
+            }
+            return RedirectToAction(nameof(Compliance));
+        }
+
         // ===============================
         // ⚠️ INCIDENT MANAGEMENT
         // ===============================
@@ -513,7 +286,7 @@ namespace Safe_Final_Project.Controllers
             var branchId = _branchService.GetCurrentBranchId();
             var incidents = await _context.IncidentReports
                 .Where(i => i.BranchId == branchId)
-                .OrderByDescending(i => i.ReportedDate)
+                .OrderByDescending(i => i.DateReported)
                 .ToListAsync();
             return View(incidents);
         }
@@ -525,12 +298,50 @@ namespace Safe_Final_Project.Controllers
             if (ModelState.IsValid)
             {
                 report.BranchId = _branchService.GetCurrentBranchId();
+                report.DateReported = DateTime.Now;
+                report.CreatedAt = DateTime.Now;
+                report.UpdatedAt = DateTime.Now;
                 _context.IncidentReports.Add(report);
                 await _context.SaveChangesAsync();
                 await _auditService.LogAsync("Create", "Operational Oversight", "IncidentReport", report.Id.ToString(), $"New incident report created: {report.Title}");
                 return RedirectToAction(nameof(Incidents));
             }
             return View("Incidents", await _context.IncidentReports.Where(i => i.BranchId == _branchService.GetCurrentBranchId()).ToListAsync());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateIncident(IncidentReport report)
+        {
+            var existing = await _context.IncidentReports.FindAsync(report.Id);
+            if (existing == null) return NotFound();
+
+            existing.Title = report.Title;
+            existing.IncidentType = report.IncidentType;
+            existing.Location = report.Location;
+            existing.Description = report.Description;
+            existing.PriorityLevel = report.PriorityLevel;
+            existing.Status = report.Status;
+            existing.ActionTaken = report.ActionTaken;
+            existing.UpdatedAt = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+            await _auditService.LogAsync("Update", "Operational Oversight", "IncidentReport", report.Id.ToString(), $"Incident report updated: {report.Title}");
+            return RedirectToAction(nameof(Incidents));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteIncident(int id)
+        {
+            var report = await _context.IncidentReports.FindAsync(id);
+            if (report != null)
+            {
+                _context.IncidentReports.Remove(report);
+                await _context.SaveChangesAsync();
+                await _auditService.LogAsync("Delete", "Operational Oversight", "IncidentReport", id.ToString(), $"Incident report deleted: {report.Title}");
+            }
+            return RedirectToAction(nameof(Incidents));
         }
 
         // ===============================
@@ -552,12 +363,47 @@ namespace Safe_Final_Project.Controllers
             if (ModelState.IsValid)
             {
                 policy.BranchId = _branchService.GetCurrentBranchId();
+                policy.CreatedAt = DateTime.Now;
+                policy.UpdatedAt = DateTime.Now;
                 _context.BarangayPolicies.Add(policy);
                 await _context.SaveChangesAsync();
                 await _auditService.LogAsync("Create", "Policy Governance", "BarangayPolicy", policy.Id.ToString(), $"New policy created: {policy.Title}");
                 return RedirectToAction(nameof(Policies));
             }
             return View("Policies", await _context.BarangayPolicies.Where(p => p.BranchId == _branchService.GetCurrentBranchId()).ToListAsync());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdatePolicy(BarangayPolicy policy)
+        {
+            var existing = await _context.BarangayPolicies.FindAsync(policy.Id);
+            if (existing == null) return NotFound();
+
+            existing.Title = policy.Title;
+            existing.Category = policy.Category;
+            existing.Description = policy.Description;
+            existing.EffectiveDate = policy.EffectiveDate;
+            existing.Status = policy.Status;
+            existing.UpdatedAt = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+            await _auditService.LogAsync("Update", "Policy Governance", "BarangayPolicy", policy.Id.ToString(), $"Policy updated: {policy.Title}");
+            return RedirectToAction(nameof(Policies));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeletePolicy(int id)
+        {
+            var policy = await _context.BarangayPolicies.FindAsync(id);
+            if (policy != null)
+            {
+                _context.BarangayPolicies.Remove(policy);
+                await _context.SaveChangesAsync();
+                await _auditService.LogAsync("Delete", "Policy Governance", "BarangayPolicy", id.ToString(), $"Policy deleted: {policy.Title}");
+            }
+            return RedirectToAction(nameof(Policies));
         }
 
         // ===============================
@@ -569,6 +415,5 @@ namespace Safe_Final_Project.Controllers
             if (user == null) return NotFound();
             return View(user);
         }
-
     }
 }

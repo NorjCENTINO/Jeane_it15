@@ -1,4 +1,4 @@
-﻿using Safe_Final_Project.Data;
+using Safe_Final_Project.Data;
 using Safe_Final_Project.Models;
 using Safe_Final_Project.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -76,7 +76,7 @@ namespace Safe_Final_Project.Areas.Identity.Pages.Account
             var branchId = _branchService.GetCurrentBranchId();
 
             // Validate role (Chairman cannot create SuperAdmins)
-            var validRoles = new[] { "Staff", "Treasurer", "Chairman" };
+            var validRoles = new[] { "Staff", "Chairman" };
             var role = (string.IsNullOrWhiteSpace(Input.Role) || !validRoles.Contains(Input.Role)) ? "Staff" : Input.Role;
 
             // Check if user already exists

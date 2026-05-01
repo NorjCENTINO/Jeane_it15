@@ -22,18 +22,14 @@ namespace Safe_Final_Project.Data
         }
 
         public DbSet<Branch> Branches { get; set; }
-        public DbSet<ResourceRequest> ResourceRequests { get; set; }
 
-        public DbSet<Inventory> Inventories { get; set; }
-        public DbSet<InventoryTransaction> InventoryTransactions { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }
-        public DbSet<Invoice> Invoices { get; set; }
         public DbSet<AccountRequest> AccountRequests { get; set; }
-        public DbSet<Budget> Budgets { get; set; }
         public DbSet<RiskRecord> RiskRecords { get; set; }
         public DbSet<ComplianceRecord> ComplianceRecords { get; set; }
         public DbSet<IncidentReport> IncidentReports { get; set; }
         public DbSet<BarangayPolicy> BarangayPolicies { get; set; }
+        public DbSet<ReportRecord> ReportRecords { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
 {
@@ -43,38 +39,8 @@ namespace Safe_Final_Project.Data
     // ✅ FIX: MULTIPLE CASCADE PATHS (THE ERROR)
     // ==========================================
     // This stops SQL Server from getting confused when a Branch is deleted.
-    builder.Entity<Invoice>()
-        .HasOne(i => i.Branch)
-        .WithMany()
-        .HasForeignKey(i => i.BranchId)
-        .OnDelete(DeleteBehavior.NoAction); // 👈 This is the key fix
 
-    // ==========================================
-    // ✅ FIX DECIMAL WARNINGS (YOUR EXISTING CODE)
-    // ==========================================
-    builder.Entity<ResourceRequest>()
-        .Property(r => r.TotalAmount)
-        .HasPrecision(18, 2);
 
-    builder.Entity<Invoice>()
-        .Property(i => i.TotalAmount)
-        .HasPrecision(18, 2);
-
-    builder.Entity<Invoice>()
-        .Property(i => i.AmountPaid)
-        .HasPrecision(18, 2);
-
-    builder.Entity<Budget>()
-        .Property(b => b.MonthlyLimit)
-        .HasPrecision(10, 2);
-
-    builder.Entity<Budget>()
-        .Property(b => b.CurrentSpending)
-        .HasPrecision(10, 2);
-
-    builder.Entity<ResourceRequest>()
-        .Property(r => r.EstimatedAmount)
-        .HasPrecision(10, 2);
 }
 
 
@@ -191,13 +157,11 @@ namespace Safe_Final_Project.Data
             return entityName switch
             {
                 "ResourceRequest" => "Purchase Requisition",
-                "Inventory" => "Inventory Management",
-                "InventoryTransaction" => "Inventory Management",
-                "Invoice" => "Invoice & Payment",
+
                 "AccountRequest" => "Account Management",
                 "ApplicationUser" => "User Account",
                 "Branch" => "Branch Management",
-                "Budget" => "Budget Management",
+
                 "RiskRecord" => "Operational Oversight",
                 "ComplianceRecord" => "Operational Oversight",
                 "IncidentReport" => "Operational Oversight",

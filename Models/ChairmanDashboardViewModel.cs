@@ -15,7 +15,5 @@ namespace Safe_Final_Project.Models
         public List<BarangayPolicy> RecentPolicies { get; set; } = new();
         public List<ApplicationUser> StaffMembers { get; set; } = new();
 
-        // Already existing procurement data if needed
-        public ProcurementReportViewModel ProcurementSummary { get; set; } = new();
     }
 }

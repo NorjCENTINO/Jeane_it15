@@ -1,12 +1,12 @@
-@model IEnumerable<Safe_Final_Project.Models.IncidentReport>
+﻿@model IEnumerable<Safe_Final_Project.Models.IncidentReport>
 @{
-    ViewData["Title"] = "Global Incident Reports";
+    ViewData["Title"] = "Global Incidents";
 }
 
 <div class="container-fluid py-4">
     <div class="mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Global Incident Monitoring</h1>
-        <p class="text-muted">Viewing all incident reports across all barangays.</p>
+        <h1 class="h3 mb-0 text-gray-800">Global Incident Tracking</h1>
+        <p class="text-muted">Viewing all incidents across all barangays.</p>
     </div>
 
     <div class="card shadow mb-4">
@@ -17,9 +17,10 @@
                         <tr>
                             <th>Barangay</th>
                             <th>Title</th>
-                            <th>Status</th>
-                            <th>Priority</th>
+                            <th>Type</th>
                             <th>Date Reported</th>
+                            <th>Priority</th>
+                            <th>Status</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -28,18 +29,31 @@
                             <tr>
                                 <td class="fw-bold text-primary">@incident.Branch?.BranchName</td>
                                 <td class="fw-bold">@incident.Title</td>
+                                <td>@incident.IncidentType</td>
+                                <td>@incident.DateReported.ToShortDateString()</td>
                                 <td>
-                                    <span class="badge @(incident.Status == "Resolved" ? "bg-success" : (incident.Status == "In Progress" ? "bg-info" : "bg-warning"))">
-                                        @incident.Status
-                                    </span>
+                                    @if(incident.PriorityLevel == "Critical" || incident.PriorityLevel == "High") {
+                                        <span class="badge bg-danger">@incident.PriorityLevel</span>
+                                    } else if(incident.PriorityLevel == "Medium") {
+                                        <span class="badge bg-warning text-dark">@incident.PriorityLevel</span>
+                                    } else {
+                                        <span class="badge bg-success">@incident.PriorityLevel</span>
+                                    }
                                 </td>
                                 <td>
-                                    <span class="badge @(incident.Severity == "High" || incident.Severity == "Critical" ? "bg-danger" : (incident.Severity == "Medium" ? "bg-warning" : "bg-info"))">
-                                        @incident.Severity
-                                    </span>
+                                    @if(incident.Status == "Reported") {
+                                        <span class="badge bg-danger">@incident.Status</span>
+                                    } else if(incident.Status == "Closed" || incident.Status == "Resolved") {
+                                        <span class="badge bg-success">@incident.Status</span>
+                                    } else {
+                                        <span class="badge bg-warning text-dark">@incident.Status</span>
+                                    }
                                 </td>
-                                <td>@incident.ReportedDate.ToString("MMM dd, yyyy HH:mm")</td>
                             </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr><td colspan="6" class="text-center py-4">No incidents found.</td></tr>
                         }
                     </tbody>
                 </table>

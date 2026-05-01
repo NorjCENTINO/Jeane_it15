@@ -1,4 +1,4 @@
-@model IEnumerable<Safe_Final_Project.Models.RiskRecord>
+﻿@model IEnumerable<Safe_Final_Project.Models.RiskRecord>
 @{
     ViewData["Title"] = "Global Risk Records";
 }
@@ -17,9 +17,11 @@
                         <tr>
                             <th>Barangay</th>
                             <th>Title</th>
-                            <th>Level</th>
-                            <th>Mitigation Plan</th>
-                            <th>Last Assessment</th>
+                            <th>Category</th>
+                            <th>L x I</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Date Identified</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -28,14 +30,24 @@
                             <tr>
                                 <td class="fw-bold text-primary">@risk.Branch?.BranchName</td>
                                 <td class="fw-bold">@risk.Title</td>
+                                <td>@risk.Category</td>
+                                <td>@risk.Likelihood x @risk.Impact = @risk.RiskScore</td>
                                 <td>
-                                    <span class="badge @(risk.Level == "High" ? "bg-danger" : (risk.Level == "Medium" ? "bg-warning" : "bg-success"))">
-                                        @risk.Level
-                                    </span>
+                                    @if(risk.Level == "Critical" || risk.Level == "High") {
+                                        <span class="badge bg-danger">@risk.Level</span>
+                                    } else if(risk.Level == "Medium") {
+                                        <span class="badge bg-warning text-dark">@risk.Level</span>
+                                    } else {
+                                        <span class="badge bg-success">@risk.Level</span>
+                                    }
                                 </td>
-                                <td>@risk.MitigationPlan</td>
-                                <td>@risk.LastAssessment.ToShortDateString()</td>
+                                <td>@risk.Status</td>
+                                <td>@risk.DateIdentified.ToShortDateString()</td>
                             </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr><td colspan="7" class="text-center py-4">No risk records found.</td></tr>
                         }
                     </tbody>
                 </table>

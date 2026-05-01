@@ -15,253 +15,126 @@
             <h1 class="display-6 fw-800 mb-1 text-dark font-serif">Business Intelligence</h1>
             <p class="text-muted fw-500 mb-0"><i class="bi bi-calendar3 me-1 text-primary"></i> @DateTime.Now.ToString("dddd, MMMM d, yyyy")</p>
         </div>
-        <div class="d-flex align-items-center gap-3">
-            <form method="get" asp-action="Index" class="d-flex align-items-center gap-2 ajax-form bg-white p-2 border border-2 rounded-pill shadow-sm">
-                <input type="date" name="startDate" class="form-control form-control-sm border-0 fw-bold bg-transparent" style="width: auto; box-shadow: none;" value="@(Model.ProcurementSummary.StartDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.AddDays(-30).ToString("yyyy-MM-dd"))">
-                <span class="text-muted small fw-bold">to</span>
-                <input type="date" name="endDate" class="form-control form-control-sm border-0 fw-bold bg-transparent" style="width: auto; box-shadow: none;" value="@(Model.ProcurementSummary.EndDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.ToString("yyyy-MM-dd"))">
-                <button type="submit" class="btn btn-premium btn-sm rounded-pill px-4 shadow-sm ms-2">Filter</button>
-            </form>
-            <div class="vr mx-2" style="height: 30px;"></div>
-            <a href="@Url.Action("ForApproval", "Chairman")" class="btn btn-warning rounded-pill px-4 fw-bold shadow-sm d-flex align-items-center" style="color: white; height: 42px;">
-                <i class="bi bi-file-earmark-check me-2"></i> Review Pending
-            </a>
-        </div>
     </div>
 
     <!-- DASHBOARD KPIs (Operational Oversight) -->
     <div class="row g-4 mb-5">
         <div class="col-md-3 animate-card" style="--delay: 0.1s">
-            <div class="premium-stat-card border-primary-left">
-                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Total Staff</div>
-                <div class="display-5 fw-800 text-dark mb-1">@Model.TotalStaff</div>
-                <div class="text-primary small fw-bold"><i class="bi bi-people me-1"></i> Active Personnel</div>
+            <div class="premium-stat-card border-primary-left d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-800 text-uppercase tracking-wider mb-1">Total Staff</div>
+                    <div class="text-primary small fw-bold"><i class="bi bi-people me-1"></i> Personnel</div>
+                </div>
+                <div class="display-5 fw-800 text-dark">@Model.TotalStaff</div>
             </div>
         </div>
         <div class="col-md-3 animate-card" style="--delay: 0.2s">
-            <div class="premium-stat-card border-danger-left">
-                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Active Risks</div>
-                <div class="display-5 fw-800 text-danger mb-1">@Model.ActiveRisks</div>
-                <div class="text-danger small fw-bold"><i class="bi bi-shield-exclamation me-1"></i> Action Required</div>
+            <div class="premium-stat-card border-danger-left d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-800 text-uppercase tracking-wider mb-1">Active Risks</div>
+                    <div class="text-danger small fw-bold"><i class="bi bi-shield-exclamation me-1"></i> Risks</div>
+                </div>
+                <div class="display-5 fw-800 text-danger">@Model.ActiveRisks</div>
             </div>
         </div>
         <div class="col-md-3 animate-card" style="--delay: 0.3s">
-            <div class="premium-stat-card border-primary-left">
-                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Operational Spending</div>
-                <div class="display-5 fw-800 text-primary mb-1">₱@Model.ProcurementSummary.TotalSpending.ToString("N0")</div>
-                <div class="text-muted small fw-bold"><i class="bi bi-cash-stack me-1"></i> Current Fiscal Flow</div>
+            <div class="premium-stat-card border-warning-left d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-800 text-uppercase tracking-wider mb-1">Compliance</div>
+                    <div class="text-warning small fw-bold"><i class="bi bi-file-earmark-check me-1"></i> Pending</div>
+                </div>
+                <div class="display-5 fw-800 text-warning">@Model.PendingCompliance</div>
             </div>
         </div>
         <div class="col-md-3 animate-card" style="--delay: 0.4s">
-            <div class="premium-stat-card border-warning-left">
-                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Pending Reviews</div>
-                <div class="display-5 fw-800 text-warning mb-1">@Model.ProcurementSummary.PendingRequests</div>
-                <div class="text-warning small fw-bold"><i class="bi bi-alarm me-1"></i> Requisitions Pending</div>
+            <div class="premium-stat-card border-success-left d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-800 text-uppercase tracking-wider mb-1">Active Policies</div>
+                    <div class="text-success small fw-bold"><i class="bi bi-book me-1"></i> Policies</div>
+                </div>
+                <div class="display-5 fw-800 text-success">@Model.TotalPolicies</div>
             </div>
         </div>
     </div>
 
     <!-- Main Analytics Section -->
     <div class="row g-4 mb-4">
-        <!-- Spending Distribution -->
-        <div class="col-lg-7">
+        <!-- Recent Incidents -->
+        <div class="col-lg-6">
             <div class="premium-card h-100">
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h2 class="h5 fw-bold mb-0">Budgets Distribution by Category</h2>
-                    <span class="text-muted small fw-bold">Strategic Allocation</span>
+                    <h2 class="h5 fw-bold mb-0">Recent Incidents</h2>
+                    <a href="@Url.Action("Incidents", "Chairman")" class="btn btn-link text-primary fw-bold text-decoration-none p-0">View All →</a>
                 </div>
-                <div style="height: 350px;">
-                    <canvas id="chairmanCategoryChart"></canvas>
+                <div class="premium-table-container">
+                    <table class="premium-table">
+                        <thead>
+                            <tr>
+                                <th>Incident</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.RecentIncidents)
+                            {
+                                <tr>
+                                    <td><span class="fw-bold">@item.Title</span></td>
+                                    <td><span class="text-muted small">@item.DateReported.ToString("MMM dd, yyyy")</span></td>
+                                    <td>
+                                        @if(item.Status == "Reported") { <span class="badge bg-danger">Reported</span> }
+                                        else if(item.Status == "Investigating") { <span class="badge bg-warning text-dark">Investigating</span> }
+                                        else { <span class="badge bg-success">Resolved</span> }
+                                    </td>
+                                </tr>
+                            }
+                            @if (!Model.RecentIncidents.Any())
+                            {
+                                <tr><td colspan="3" class="text-center py-4 text-muted">No recent incidents.</td></tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
 
-        <!-- Request Success Pulse -->
-        <div class="col-lg-5">
+        <!-- Recent Risks -->
+        <div class="col-lg-6">
             <div class="premium-card h-100">
-                <div class="mb-4">
-                    <h2 class="h5 fw-bold mb-0">Request Status Pulse</h2>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="h5 fw-bold mb-0">Recent Risks Identified</h2>
+                    <a href="@Url.Action("Risks", "Chairman")" class="btn btn-link text-primary fw-bold text-decoration-none p-0">View All →</a>
                 </div>
-                <div style="height: 350px;">
-                    <canvas id="chairmanStatusChart"></canvas>
+                <div class="premium-table-container">
+                    <table class="premium-table">
+                        <thead>
+                            <tr>
+                                <th>Risk Area</th>
+                                <th>Level</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var risk in Model.RecentRisks)
+                            {
+                                <tr>
+                                    <td><span class="fw-bold">@risk.Title</span></td>
+                                    <td>
+                                        @if(risk.Level == "High" || risk.Level == "Critical") { <span class="badge bg-danger">@risk.Level</span> }
+                                        else if(risk.Level == "Medium") { <span class="badge bg-warning text-dark">@risk.Level</span> }
+                                        else { <span class="badge bg-info text-dark">@risk.Level</span> }
+                                    </td>
+                                    <td><span class="text-muted small">@risk.Status</span></td>
+                                </tr>
+                            }
+                            @if (!Model.RecentRisks.Any())
+                            {
+                                <tr><td colspan="3" class="text-center py-4 text-muted">No recent risks identified.</td></tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- Monthly Fiscal Overview -->
-    <div class="premium-card mb-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="h5 fw-bold mb-0">Monthly Fiscal Flow Overview</h2>
-            <span class="badge bg-light text-secondary border fw-semibold px-3 py-2">
-                @if (Model.ProcurementSummary.StartDate.HasValue && Model.ProcurementSummary.EndDate.HasValue)
-                {
-                    @($"{Model.ProcurementSummary.StartDate.Value:MMM dd, yyyy} – {Model.ProcurementSummary.EndDate.Value:MMM dd, yyyy}")
-                }
-                else
-                {
-                    @("All Time Trend")
-                }
-            </span>
-        </div>
-        <div style="height: 300px;">
-            <canvas id="chairmanTrendChart"></canvas>
-        </div>
-    </div>
-
-    <!-- Recent Approved Items -->
-    <div class="premium-card">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="h5 fw-bold mb-0">Strategically Approved Requisitions</h2>
-            <a href="@Url.Action("RejectedCompleted", "Chairman")" class="btn btn-link text-primary fw-bold text-decoration-none p-0">Full History →</a>
-        </div>
-        <div class="premium-table-container">
-            <table class="premium-table">
-                <thead>
-                    <tr>
-                        <th>Item Name</th>
-                        <th>Category</th>
-                        <th>Value</th>
-                        <th>Decision Date</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var r in Model.ProcurementSummary.RecentApprovals)
-                    {
-                        <tr>
-                            <td class="fw-bold text-dark">@r.ItemName</td>
-                            <td><span class="badge bg-light text-muted border px-2 py-1">@r.Category</span></td>
-                            <td class="fw-bold text-primary">₱@(r.TotalAmount?.ToString("N2") ?? "0.00")</td>
-                            <td>@r.DecisionDate?.ToString("MMM dd, yyyy")</td>
-                            <td><span class="badge bg-success text-white px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.65rem;">APPROVED</span></td>
-                        </tr>
-                    }
-                    @if (!Model.ProcurementSummary.RecentApprovals.Any())
-                    {
-                        <tr><td colspan="5" class="text-center py-5 text-muted">No recent approvals found in this period.</td></tr>
-                    }
-                </tbody>
-            </table>
         </div>
     </div>
 </div>
-
-<style>
-    .dashboard-wrapper { padding: 1rem 0; }
-    .tracking-wider { letter-spacing: 0.1em; }
-    .font-serif { font-family: 'Playfair Display', serif; }
-    
-    .premium-stat-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 1.25rem;
-        padding: 1.75rem;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        height: 100%;
-        position: relative;
-    }
-    
-    .premium-stat-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-        border-color: #cbd5e1;
-    }
-    
-    .border-primary-left { border-left: 5px solid #6366f1 !important; }
-    .border-danger-left { border-left: 5px solid #ef4444 !important; }
-    .border-warning-left { border-left: 5px solid #f59e0b !important; }
-    .border-success-left { border-left: 5px solid #10b981 !important; }
-    
-    .btn-premium { background: #0f172a; color: #ffffff; border: none; transition: all 0.2s; }
-    .btn-premium:hover { background: #1e293b; color: #ffffff; transform: translateY(-2px); }
-
-    .animate-card { opacity: 0; animation: fadeInUp 0.8s ease-out var(--delay) forwards; }
-    @@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-</style>
-
-@section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
-    <script>
-        // Shared Options
-        const sharedOpts = {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-                y: { beginAtZero: true, grid: { color: '#f1f5f9' }, border: { display: false } },
-                x: { grid: { display: false }, border: { display: false } }
-            }
-        };
-
-        // 1. Category Breakdown (Bar)
-        new Chart(document.getElementById('chairmanCategoryChart'), {
-            type: 'bar',
-            data: {
-                labels: @Html.Raw(Json.Serialize(Model.ProcurementSummary.SpendingByCategory.Select(d => d.Label))),
-                datasets: [{
-                    data: @Html.Raw(Json.Serialize(Model.ProcurementSummary.SpendingByCategory.Select(d => d.Value))),
-                    backgroundColor: '#6366f1',
-                    borderRadius: 8,
-                    barThickness: 40
-                }]
-            },
-            options: sharedOpts
-        });
-
-        // 2. Status Pulse (Doughnut)
-        new Chart(document.getElementById('chairmanStatusChart'), {
-            type: 'doughnut',
-            data: {
-                labels: @Html.Raw(Json.Serialize(Model.ProcurementSummary.RequestStatusDistribution.Select(d => d.Label))),
-                datasets: [{
-                    data: @Html.Raw(Json.Serialize(Model.ProcurementSummary.RequestStatusDistribution.Select(d => d.Value))),
-                    backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
-                    borderWidth: 5,
-                    borderColor: '#fff',
-                    hoverOffset: 15
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '70%',
-                plugins: {
-                    legend: {
-                        display: true,
-                        position: 'bottom',
-                        labels: { padding: 30, usePointStyle: true, font: { weight: '700', size: 12 } }
-                    }
-                }
-            }
-        });
-
-        // 3. Fiscal Trend (Area)
-        new Chart(document.getElementById('chairmanTrendChart'), {
-            type: 'line',
-            data: {
-                labels: @Html.Raw(Json.Serialize(Model.ProcurementSummary.MonthlySpendingTrend.Select(d => d.Label))),
-                datasets: [{
-                    data: @Html.Raw(Json.Serialize(Model.ProcurementSummary.MonthlySpendingTrend.Select(d => d.Value))),
-                    borderColor: '#6366f1',
-                    backgroundColor: (ctx) => {
-                        const bg = ctx.chart.ctx.createLinearGradient(0,0,0,300);
-                        bg.addColorStop(0, 'rgba(99, 102, 241, 0.3)');
-                        bg.addColorStop(1, 'rgba(99, 102, 241, 0)');
-                        return bg;
-                    },
-                    fill: true,
-                    tension: 0.3,
-                    borderWidth: 4,
-                    pointRadius: 6,
-                    pointBackgroundColor: '#fff',
-                    pointBorderColor: '#6366f1',
-                    pointBorderWidth: 3
-                }]
-            },
-            options: sharedOpts
-        });
-    </script>
-}

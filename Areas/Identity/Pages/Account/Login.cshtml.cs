@@ -96,13 +96,15 @@ namespace Safe_Final_Project.Areas.Identity.Pages.Account
             if (result.Succeeded)
             {
 
-                if (roles.Contains("SuperAdmin"))
+                if (roles.Any(r => r.Equals("SuperAdmin", System.StringComparison.OrdinalIgnoreCase)))
                     return RedirectToAction("Dashboard", "SuperAdmin");
 
-                if (roles.Contains("Admin") || roles.Contains("Chairman"))
+                if (roles.Any(r => r.Equals("Admin", System.StringComparison.OrdinalIgnoreCase) || 
+                                 r.Equals("Chairman", System.StringComparison.OrdinalIgnoreCase) || 
+                                 r.Equals("Treasurer", System.StringComparison.OrdinalIgnoreCase)))
                     return RedirectToAction("Index", "Chairman");
 
-                if (roles.Contains("Staff"))
+                if (roles.Any(r => r.Equals("Staff", System.StringComparison.OrdinalIgnoreCase)))
                     return RedirectToAction("Risks", "Staff");
 
                 return LocalRedirect(returnUrl);

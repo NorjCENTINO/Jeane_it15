@@ -22,30 +22,45 @@
 
                     <form asp-action="ReportIncident" method="post" class="needs-validation">
                         <div class="row g-4">
+                            <!-- Barangay Selection -->
                             <div class="col-12">
+                                <label class="form-label fw-bold">Select Barangay / Branch</label>
+                                <select asp-for="BranchId" class="form-select form-select-lg bg-light border-0 shadow-sm" asp-items="@(new SelectList(ViewBag.Branches, "Id", "BranchName"))" required>
+                                    <option value="">-- Choose your Barangay --</option>
+                                </select>
+                                <span asp-validation-for="BranchId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
                                 <label class="form-label fw-bold">Incident Title</label>
                                 <input asp-for="Title" class="form-control form-control-lg bg-light border-0 shadow-sm" placeholder="Briefly describe what happened" required />
                                 <span asp-validation-for="Title" class="text-danger small"></span>
                             </div>
 
                             <div class="col-md-6">
+                                <label class="form-label fw-bold">Your Name / Reported By</label>
+                                <input asp-for="ReportedBy" class="form-control form-control-lg bg-light border-0 shadow-sm" placeholder="Optional - Leave blank for anonymous" />
+                                <span asp-validation-for="ReportedBy" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
                                 <label class="form-label fw-bold">Location</label>
                                 <div class="input-group shadow-sm">
                                     <span class="input-group-text bg-light border-0"><i class="bi bi-geo-alt"></i></span>
-                                    <input asp-for="Location" class="form-control form-control-lg bg-light border-0" placeholder="Street, Barangay, etc." required />
+                                    <input asp-for="Location" class="form-control form-control-lg bg-light border-0" placeholder="Street, Zone, etc." required />
                                 </div>
                                 <span asp-validation-for="Location" class="text-danger small"></span>
                             </div>
 
                             <div class="col-md-6">
                                 <label class="form-label fw-bold">Incident Date & Time</label>
-                                <input asp-for="IncidentDate" class="form-control form-control-lg bg-light border-0 shadow-sm" type="datetime-local" required />
-                                <span asp-validation-for="IncidentDate" class="text-danger small"></span>
+                                <input asp-for="DateReported" class="form-control form-control-lg bg-light border-0 shadow-sm" type="datetime-local" required />
+                                <span asp-validation-for="DateReported" class="text-danger small"></span>
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label fw-bold">Category</label>
-                                <select name="Category" class="form-select form-select-lg bg-light border-0 shadow-sm">
+                                <label class="form-label fw-bold">Incident Type</label>
+                                <select name="IncidentType" class="form-select form-select-lg bg-light border-0 shadow-sm">
                                     <option value="Public Safety">Public Safety</option>
                                     <option value="Health">Health</option>
                                     <option value="Infrastructure">Infrastructure</option>
@@ -56,8 +71,8 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label fw-bold">Severity Estimate</label>
-                                <select asp-for="Severity" class="form-select form-select-lg bg-light border-0 shadow-sm">
+                                <label class="form-label fw-bold">Priority Level</label>
+                                <select asp-for="PriorityLevel" class="form-select form-select-lg bg-light border-0 shadow-sm">
                                     <option value="Low">Low - Minor issue</option>
                                     <option value="Medium">Medium - Needs attention</option>
                                     <option value="High">High - Urgent matter</option>

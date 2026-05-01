@@ -46,26 +46,31 @@
     <div class="row g-4 mb-5">
         <div class="col-md-4 animate-card" style="--delay: 0.1s">
              <div class="premium-stat-card border-success-left">
-                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Global User Base</div>
-                <div class="display-5 fw-800 text-dark mb-1">@Model.TotalUsers</div>
-                <div class="text-success small fw-bold"><i class="bi bi-graph-up me-1"></i> Active System</div>
+                <div>
+                    <div class="text-muted small fw-800 text-uppercase tracking-wider mb-1">Global User Base</div>
+                    <div class="text-success small fw-bold"><i class="bi bi-graph-up me-1"></i> Active System</div>
+                </div>
+                <div class="display-5 fw-800 text-dark">@Model.TotalUsers</div>
             </div>
         </div>
         <div class="col-md-4 animate-card" style="--delay: 0.2s">
              <div class="premium-stat-card border-primary-left">
-                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Active Barangays</div>
-                <div class="display-5 fw-800 text-dark mb-1">@Model.TotalBranches</div>
-                <div class="text-primary small fw-bold"><i class="bi bi-geo-alt me-1"></i> Unified Network</div>
+                <div>
+                    <div class="text-muted small fw-800 text-uppercase tracking-wider mb-1">Active Barangays</div>
+                    <div class="text-primary small fw-bold"><i class="bi bi-geo-alt me-1"></i> Unified Network</div>
+                </div>
+                <div class="display-5 fw-800 text-dark">@Model.TotalBranches</div>
             </div>
         </div>
         <div class="col-md-4 animate-card" style="--delay: 0.3s">
              <div class="premium-stat-card border-warning-left">
-                <div class="text-muted small fw-800 text-uppercase tracking-wider mb-2">Audit Events</div>
-                <div class="display-5 fw-800 text-dark mb-1">@Model.TotalTransactions</div>
-                <div class="text-warning small fw-bold"><i class="bi bi-shield-check me-1"></i> Integrity Verified</div>
+                <div>
+                    <div class="text-muted small fw-800 text-uppercase tracking-wider mb-1">Audit Events</div>
+                    <div class="text-warning small fw-bold"><i class="bi bi-shield-check me-1"></i> Integrity Verified</div>
+                </div>
+                <div class="display-5 fw-800 text-dark">@Model.TotalTransactions</div>
             </div>
         </div>
-
     </div>
 
     <!-- Main Analytics Row -->
@@ -111,35 +116,7 @@
     </div>
 </div>
 
-<style>
-    .dashboard-wrapper { padding: 1rem 0; }
-    .tracking-wider { letter-spacing: 0.1em; }
-    .font-serif { font-family: 'Playfair Display', serif; }
-    
-    .premium-stat-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 1.25rem;
-        padding: 1.75rem;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        height: 100%;
-        position: relative;
-    }
-    
-    .premium-stat-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-        border-color: #cbd5e1;
-    }
-    
-    .border-primary-left { border-left: 5px solid #6366f1 !important; }
-    .border-warning-left { border-left: 5px solid #f59e0b !important; }
-    .border-success-left { border-left: 5px solid #10b981 !important; }
-    
-    .animate-card { opacity: 0; animation: fadeInUp 0.8s ease-out var(--delay) forwards; }
-    @@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-</style>
+
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>

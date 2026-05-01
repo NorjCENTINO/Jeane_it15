@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model RegisterModel
 
 @{
@@ -113,7 +113,6 @@
     }
 
     .icon-chairman  { background: rgba(30, 58, 95, 0.1); color: #1e3a5f; }
-    .icon-treasurer { background: rgba(244, 196, 48, 0.15); color: #856404; }
     .icon-staff     { background: rgba(71, 85, 105, 0.1); color: #475569; }
     .icon-admin     { background: rgba(239, 68, 68, 0.1); color: #dc2626; }
 
@@ -200,7 +199,6 @@
                     <label class="form-label small fw-bold">Role</label>
                     <select asp-for="Input.Role" class="form-select">
                         <option value="Staff">Staff</option>
-                        <option value="Treasurer">Treasurer</option>
                         <option value="Chairman">Chairman</option>
                     </select>
                 </div>
@@ -251,14 +249,12 @@
                                     var roleClass = Model.UserRoles[user.Id] switch
                                     {
                                         "Chairman" => "icon-chairman",
-                                        "Treasurer" => "icon-treasurer",
                                         "SuperAdmin" => "icon-admin",
                                         _ => "icon-staff"
                                     };
                                     var roleIcon = Model.UserRoles[user.Id] switch
                                     {
                                         "Chairman" => "bi-person-badge-fill",
-                                        "Treasurer" => "bi-cash-coin",
                                         "SuperAdmin" => "bi-shield-lock-fill",
                                         _ => "bi-person-fill"
                                     };
@@ -277,7 +273,6 @@
                                 <input type="hidden" name="userId" value="@user.Id" />
                                 <select name="newRole" class="role-select" onchange="this.form.submit()" @(Model.UserRoles[user.Id] == "Chairman" ? "disabled" : "")>
                                     <option value="Staff" selected="@(Model.UserRoles[user.Id] == "Staff")">Staff</option>
-                                    <option value="Treasurer" selected="@(Model.UserRoles[user.Id] == "Treasurer")">Treasurer</option>
                                     <option value="Chairman" selected="@(Model.UserRoles[user.Id] == "Chairman")">Chairman</option>
                                 </select>
                             </form>

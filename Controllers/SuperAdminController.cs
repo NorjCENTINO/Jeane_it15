@@ -638,5 +638,22 @@ namespace Safe_Final_Project.Controllers
                 .ToListAsync();
             return View(incidents);
         }
+
+        // ===============================
+        // 📊 REPORTS MODULE
+        // ===============================
+        public async Task<IActionResult> Reports()
+        {
+            var dashboardModel = new ChairmanDashboardViewModel
+            {
+                TotalStaff = await _userManager.Users.CountAsync(),
+                ActiveRisks = await _context.RiskRecords.CountAsync(r => r.Level != "Low"),
+                OpenIncidents = await _context.IncidentReports.CountAsync(i => i.Status != "Resolved" && i.Status != "Closed"),
+                PendingCompliance = await _context.ComplianceRecords.CountAsync(c => c.Status != "Compliant"),
+                TotalPolicies = await _context.BarangayPolicies.CountAsync(p => p.Status == "Active")
+            };
+
+            return View(dashboardModel);
+        }
     }
 }

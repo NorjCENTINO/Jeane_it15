@@ -4,50 +4,15 @@
     ViewData["Title"] = "System Reports";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4 print-hide d-print-none">
     <div>
         <h2 class="h3 mb-0 text-gray-800">📊 Reports Module</h2>
         <p class="text-muted">Generate and view system-wide reports.</p>
     </div>
-    <div class="d-flex gap-2">
-        <button class="btn btn-outline-secondary" onclick="window.print()">
-            <i class="bi bi-printer"></i> Print / PDF
-        </button>
-        <button class="btn btn-success" onclick="alert('Excel export feature coming soon!')">
-            <i class="bi bi-file-earmark-excel"></i> Excel
-        </button>
-    </div>
+
 </div>
 
-<div class="card shadow mb-4 print-hide">
-    <div class="card-body bg-light">
-        <h5 class="fw-bold mb-3">Generate Specific Report</h5>
-        <form class="row g-3 align-items-end" method="get">
-            <div class="col-md-3">
-                <label class="form-label">Report Type</label>
-                <select class="form-select" name="reportType">
-                    <option value="overall">Overall Summary Report</option>
-                    <option value="risk">Risk Assessment Report</option>
-                    <option value="compliance">Compliance Monitoring Report</option>
-                    <option value="incident">Incident Tracking Report</option>
-                    <option value="policy">Policy Management Report</option>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label">Date Range</label>
-                <select class="form-select" name="dateRange">
-                    <option value="last30">Last 30 Days</option>
-                    <option value="thisMonth">This Month</option>
-                    <option value="thisYear">This Year</option>
-                    <option value="all">All Time</option>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <button type="button" class="btn btn-primary w-100" onclick="alert('Report generated and logged in database.')">Generate Report</button>
-            </div>
-        </form>
-    </div>
-</div>
+
 
 <!-- Overall Summary Report Preview -->
 <div class="card shadow printable-area">

@@ -1,16 +1,19 @@
-using Safe_Final_Project.Data;
-using Safe_Final_Project.Models;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Net.Http;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-
-using System.Threading.Tasks;
+using Safe_Final_Project.Data;
+using Safe_Final_Project.Models;
 
 namespace Safe_Final_Project.Areas.Identity.Pages.Account
 {
@@ -20,17 +23,23 @@ namespace Safe_Final_Project.Areas.Identity.Pages.Account
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ApplicationDbContext _context;
         private readonly ILogger<LoginModel> _logger;
+        private readonly IConfiguration _configuration;
+        private readonly IHttpClientFactory _httpClientFactory;
 
         public LoginModel(
             SignInManager<ApplicationUser> signInManager,
             UserManager<ApplicationUser> userManager,
             ApplicationDbContext context,
-            ILogger<LoginModel> logger)
+            ILogger<LoginModel> logger,
+            IConfiguration configuration,
+            IHttpClientFactory httpClientFactory)
         {
             _signInManager = signInManager;
             _userManager = userManager;
             _context = context;
             _logger = logger;
+            _configuration = configuration;
+            _httpClientFactory = httpClientFactory;
         }
 
         [BindProperty]
@@ -65,13 +74,62 @@ namespace Safe_Final_Project.Areas.Identity.Pages.Account
             returnUrl ??= Url.Content("~/");
 
             if (!ModelState.IsValid)
+            {
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                    return new JsonResult(new { success = false, errors = new[] { "Invalid form data." } });
                 return Page();
+            }
+
+            // =======================
+            // 🛡️ RECAPTCHA VALIDATION
+            // =======================
+            var recaptchaResponse = Request.Form["g-recaptcha-response"];
+            if (string.IsNullOrEmpty(recaptchaResponse))
+            {
+                var errorMsg = "Please complete the reCAPTCHA validation.";
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                    return new JsonResult(new { success = false, errors = new[] { errorMsg } });
+                
+                ModelState.AddModelError("", errorMsg);
+                return Page();
+            }
+
+            var client = _httpClientFactory.CreateClient();
+            var secretKey = _configuration["RecaptchaSettings:SecretKey"];
+            var response = await client.PostAsync($"https://www.google.com/recaptcha/api/siteverify?secret={secretKey}&response={recaptchaResponse}", null);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorMsg = "reCAPTCHA verification failed. Please try again.";
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                    return new JsonResult(new { success = false, errors = new[] { errorMsg } });
+
+                ModelState.AddModelError("", errorMsg);
+                return Page();
+            }
+
+            var jsonString = await response.Content.ReadAsStringAsync();
+            var recaptchaResult = JsonSerializer.Deserialize<RecaptchaResult>(jsonString);
+
+            if (recaptchaResult == null || !recaptchaResult.Success)
+            {
+                var errorMsg = "reCAPTCHA verification failed. Please ensure you are not a robot.";
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                    return new JsonResult(new { success = false, errors = new[] { errorMsg } });
+
+                ModelState.AddModelError("", errorMsg);
+                return Page();
+            }
 
             var user = await _userManager.FindByEmailAsync(Input.Email);
 
             if (user == null)
             {
-                ModelState.AddModelError("", "Invalid login attempt.");
+                var errorMsg = "Invalid login attempt.";
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                    return new JsonResult(new { success = false, errors = new[] { errorMsg } });
+
+                ModelState.AddModelError("", errorMsg);
                 return Page();
             }
 
@@ -82,7 +140,11 @@ namespace Safe_Final_Project.Areas.Identity.Pages.Account
                 var branch = await _context.Branches.FindAsync(user.BranchId.Value);
                 if (branch != null && !branch.IsActive)
                 {
-                    ModelState.AddModelError("", "Your barangay account is currently deactivated. Please contact the administrator.");
+                    var errorMsg = "Your barangay account is currently deactivated. Please contact the administrator.";
+                    if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                        return new JsonResult(new { success = false, errors = new[] { errorMsg } });
+
+                    ModelState.AddModelError("", errorMsg);
                     return Page();
                 }
             }
@@ -95,23 +157,37 @@ namespace Safe_Final_Project.Areas.Identity.Pages.Account
 
             if (result.Succeeded)
             {
+                string redirectUrl = returnUrl;
 
                 if (roles.Any(r => r.Equals("SuperAdmin", System.StringComparison.OrdinalIgnoreCase)))
-                    return RedirectToAction("Dashboard", "SuperAdmin");
-
-                if (roles.Any(r => r.Equals("Admin", System.StringComparison.OrdinalIgnoreCase) || 
-                                 r.Equals("Chairman", System.StringComparison.OrdinalIgnoreCase) || 
+                    redirectUrl = Url.Action("Dashboard", "SuperAdmin");
+                else if (roles.Any(r => r.Equals("Admin", System.StringComparison.OrdinalIgnoreCase) ||
+                                 r.Equals("Chairman", System.StringComparison.OrdinalIgnoreCase) ||
                                  r.Equals("Treasurer", System.StringComparison.OrdinalIgnoreCase)))
-                    return RedirectToAction("Index", "Chairman");
+                    redirectUrl = Url.Action("Index", "Chairman");
+                else if (roles.Any(r => r.Equals("Staff", System.StringComparison.OrdinalIgnoreCase)))
+                    redirectUrl = Url.Action("Risks", "Staff");
 
-                if (roles.Any(r => r.Equals("Staff", System.StringComparison.OrdinalIgnoreCase)))
-                    return RedirectToAction("Risks", "Staff");
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                    return new JsonResult(new { success = true, redirectUrl });
 
-                return LocalRedirect(returnUrl);
+                return LocalRedirect(redirectUrl);
             }
 
-            ModelState.AddModelError("", "Invalid login attempt.");
+            var failMsg = "Invalid login attempt.";
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                return new JsonResult(new { success = false, errors = new[] { failMsg } });
+
+            ModelState.AddModelError("", failMsg);
             return Page();
+        }
+        public class RecaptchaResult
+        {
+            [JsonPropertyName("success")]
+            public bool Success { get; set; }
+
+            [JsonPropertyName("error-codes")]
+            public string[]? ErrorCodes { get; set; }
         }
     }
 }

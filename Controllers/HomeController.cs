@@ -182,8 +182,8 @@ namespace Safe_Final_Project.Controllers
 
             await _signInManager.SignOutAsync();
 
-            // 🔥 Go to Public Portal instead of login
-            return RedirectToAction(nameof(ResidentWatcher));
+            // 🔥 Go to original landing page (Splash Screen) instead of ResidentWatcher
+            return RedirectToAction(nameof(Index));
         }
 
         [AllowAnonymous]

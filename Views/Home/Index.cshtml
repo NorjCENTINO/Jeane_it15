@@ -1,231 +1,329 @@
 @{
-    ViewData["Title"] = "Welcome";
+    ViewData["Title"] = "Public Portal";
     Layout = "_Layout";
 }
 
-<div class="splash-container">
-    <!-- TOP BAR -->
-    <div class="splash-header animate-down">
-        <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#loginModal" class="login-trigger">
-            <i class="bi bi-shield-lock me-2"></i> Login Portal
-        </a>
+<div class="portal-wrapper">
+    <!-- HERO BACKGROUND SECTION -->
+    <div class="portal-hero">
+        <div class="hero-image" style="background-image: url('@Url.Content("~/images/landing_bg.png")');"></div>
+        <div class="hero-overlay"></div>
     </div>
- 
-    <div class="splash-overlay"></div>
-    <div class="splash-content">
-        <div class="logo-wrapper animate-zoom">
-            <img src="~/images/safe_logo_final.png" alt="Safe Logo" class="splash-logo" />
+
+    <div class="container portal-content text-center">
+        <!-- LOGO & TITLE -->
+        <div class="portal-header mb-4">
+            <img src="~/images/safe_logo_final.png" alt="SafeBrgy Logo" class="portal-logo mb-3" />
+            <h1 class="portal-title">Public <span>Portal</span></h1>
+            <p class="portal-tagline">SERVING OUR COMMUNITY, BUILDING A SAFER TOMORROW</p>
         </div>
-        
-        <div class="text-content mt-5">
-            <h1 class="welcome-title text-uppercase tracking-widest animate-up">SafeBrgy System</h1>
-            <p class="welcome-tagline animate-up-delayed">Unified Resource Planning & Community Management</p>
-            
-            <div class="mt-5 animate-up-delayed-more">
-                <a asp-controller="Home" asp-action="ResidentWatcher" class="enter-btn">
-                    <span class="btn-text">Enter Portal</span>
-                    <span class="btn-icon"><i class="bi bi-chevron-right"></i></span>
-                </a>
+
+        <!-- MAIN FEATURE CARDS -->
+        <div class="row g-4 justify-content-center mb-5">
+            <div class="col-md-4">
+                <div class="portal-card card-blue h-100">
+                    <div class="card-icon-wrapper mb-4">
+                        <div class="card-icon bg-blue-soft text-blue">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+                    </div>
+                    <h3 class="card-title">Policies</h3>
+                    <p class="card-text text-muted">Access official barangay policies, guidelines, and resolutions.</p>
+                    <a asp-controller="Home" asp-action="Policies" class="card-link text-blue">
+                        View Policies <i class="bi bi-chevron-right small"></i>
+                    </a>
+                </div>
             </div>
-    <!-- Decorative Elements -->
-    <div class="bg-shape shape-1"></div>
-    <div class="bg-shape shape-2"></div>
+            <div class="col-md-4">
+                <div class="portal-card card-yellow h-100">
+                    <div class="card-icon-wrapper mb-4">
+                        <div class="card-icon bg-yellow-soft text-yellow">
+                            <i class="bi bi-megaphone"></i>
+                        </div>
+                    </div>
+                    <h3 class="card-title">Announcements</h3>
+                    <p class="card-text text-muted">Stay informed with the latest updates, notices, and important announcements.</p>
+                    <a asp-controller="Home" asp-action="Announcements" class="card-link text-yellow">
+                        View All <i class="bi bi-chevron-right small"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="portal-card card-red h-100">
+                    <div class="card-icon-wrapper mb-4">
+                        <div class="card-icon bg-red-soft text-red">
+                            <i class="bi bi-send"></i>
+                        </div>
+                    </div>
+                    <h3 class="card-title">Public Services</h3>
+                    <p class="card-text text-muted">Submit requests, access forms, and avail services available to the public.</p>
+                    <a asp-controller="Home" asp-action="PublicReports" class="card-link text-red">
+                        View Services <i class="bi bi-chevron-right small"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- AUTHENTICATION BAR -->
+        <div class="auth-bar shadow-sm">
+            <div class="d-flex align-items-center flex-wrap gap-4 w-100">
+                <div class="auth-icon-wrapper">
+                    <div class="auth-icon bg-green-soft text-green">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                </div>
+                <div class="auth-text text-start flex-grow-1">
+                    <h4 class="auth-title mb-1">Barangay Authentication</h4>
+                    <p class="auth-subtitle text-muted mb-0">Login to authenticate your access or to manage barangay services.</p>
+                </div>
+                <div class="auth-action">
+                    <a href="javascript:void(0)" onclick="openLoginModal()" class="btn btn-primary btn-auth rounded-pill px-4 py-2">
+                        <i class="bi bi-person me-2"></i> Staff / Admin Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REFINED WAVY FOOTER -->
+    <div class="portal-footer">
+        <svg class="wavy-svg" viewBox="0 0 1440 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#198754" fill-opacity="1" d="M0,160L48,176C96,192,192,224,288,213.3C384,203,480,149,576,144C672,139,768,181,864,208C960,235,1056,245,1152,224C1248,203,1344,149,1392,122.7L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+            <path fill="#ffc107" fill-opacity="1" d="M0,192L48,197.3C96,203,192,213,288,202.7C384,192,480,160,576,160C672,160,768,192,864,202.7C960,213,1056,203,1152,192C1248,181,1344,171,1392,165.3L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+            <path fill="#0a1d37" fill-opacity="1" d="M0,224L48,224C96,224,192,224,288,218.7C384,213,480,203,576,208C672,213,768,235,864,240C960,245,1056,235,1152,229.3C1248,224,1344,224,1392,224L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+        </svg>
+        <div class="footer-bottom">
+            <p class="mb-0">&copy; 2024 <span class="text-yellow fw-bold">SafeBrgy</span>. All rights reserved.</p>
+        </div>
+    </div>
 </div>
 
 <style>
-    .splash-container {
-        height: 100vh;
+    :root {
+        --text-blue: #0a1d37;
+        --text-yellow: #ffc107;
+        --text-red: #dc3545;
+        --text-green: #198754;
+    }
+
+    .portal-wrapper {
+        min-height: 100vh;
         width: 100%;
-        background: #0f172a;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        position: fixed;
+        position: relative;
+        background: #f8fafc;
+        padding-bottom: 250px; /* Space for footer */
+        overflow-x: hidden;
+    }
+
+    /* HERO SECTION */
+    .portal-hero {
+        position: absolute;
         top: 0;
         left: 0;
-        z-index: 9999;
+        width: 100%;
+        height: 100vh; /* Changed from 65vh to full frame */
+        z-index: 0;
     }
 
-    .splash-content {
-        position: relative;
-        z-index: 10;
-        text-align: center;
+    .hero-image {
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center right;
+        filter: blur(1px);
     }
 
-    .splash-logo {
-        width: 180px;
-        height: auto;
-        filter: drop-shadow(0 0 20px rgba(99, 102, 241, 0.3));
-    }
-
-    .logo-wrapper {
-        background: white;
-        width: 220px;
-        height: 220px;
-        border-radius: 50%;
-        margin: 0 auto;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 0 50px rgba(0,0,0,0.5);
-    }
-
-    .welcome-title {
-        color: white;
-        font-family: 'Playfair Display', serif;
-        font-size: 3rem;
-        font-weight: 900;
-        margin-bottom: 0.5rem;
-    }
-
-    .welcome-tagline {
-        color: #94a3b8;
-        font-size: 1.2rem;
-        letter-spacing: 0.1em;
-    }
-
-    .enter-btn {
-        display: inline-flex;
-        align-items: center;
-        padding: 1rem 2.5rem;
-        background: white;
-        color: #0f172a;
-        text-decoration: none !important;
-        border-radius: 100px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        position: relative;
-        overflow: hidden;
-        z-index: 20;
-    }
-
-    .enter-btn:hover {
-        transform: translateY(-5px) scale(1.05);
-        box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 20px rgba(99, 102, 241, 0.5);
-        background: #6366f1;
-        color: white;
-    }
-
-    .btn-icon {
-        margin-left: 10px;
-        transition: transform 0.3s ease;
-    }
-
-    .enter-btn:hover .btn-icon {
-        transform: translateX(5px);
-    }
-
-    /* BACKGROUND SHAPES */
-    .bg-shape {
-        position: absolute;
-        border-radius: 50%;
-        filter: blur(100px);
-        opacity: 0.15;
-        z-index: 1;
-        pointer-events: none;
-    }
-
-    .shape-1 {
-        width: 600px;
-        height: 600px;
-        background: #6366f1;
-        top: -100px;
-        right: -100px;
-    }
-
-    .shape-2 {
-        width: 500px;
-        height: 500px;
-        background: #10b981;
-        bottom: -100px;
-        left: -100px;
-    }
-
-    /* HEADER & LOGIN */
-    .splash-overlay {
+    .hero-overlay {
         position: absolute;
         top: 0;
         left: 0;
         width: 100%;
         height: 100%;
-        background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.4) 0%, rgba(15, 23, 42, 0.9) 100%);
-        z-index: 2;
-        pointer-events: none;
+        background: rgba(255, 255, 255, 0.4); /* Consistent overlay for full frame look */
     }
 
-    .splash-header {
-        position: absolute;
-        top: 0;
-        right: 0;
-        width: 100%;
-        padding: 2rem 3rem;
+    .portal-content {
+        position: relative;
+        z-index: 10;
+        padding-top: 5rem;
+    }
+
+    .portal-logo {
+        width: 240px; /* Increased from 160px */
+        filter: drop-shadow(0 4px 15px rgba(0,0,0,0.15));
+    }
+
+    .portal-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 4.5rem; /* Slightly larger */
+        font-weight: 700; /* Matching imported weight */
+        color: #0a1d37 !important;
+        letter-spacing: -0.02em;
+        margin-bottom: 0; /* Tighten gap to tagline */
+        line-height: 1;
+    }
+
+    .portal-title span {
+        color: #dc3545 !important;
+        margin-left: -5px; /* Bring 'Portal' closer to 'Public' */
+    }
+
+    .portal-tagline {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #64748b;
+        letter-spacing: 0.25em;
+        margin-top: 0.25rem;
+        text-transform: uppercase;
+        opacity: 0.8;
+    }
+
+    /* CARDS */
+    .portal-card {
+        background: white;
+        padding: 2.5rem 2rem;
+        border-radius: 1.5rem;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .portal-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+    }
+
+    .card-blue { border-bottom: 5px solid var(--text-blue); }
+    .card-yellow { border-bottom: 5px solid var(--text-yellow); }
+    .card-red { border-bottom: 5px solid var(--text-red); }
+
+    .card-icon-wrapper {
         display: flex;
-        justify-content: flex-end;
-        z-index: 100;
-        pointer-events: none;
+        justify-content: center;
     }
 
-    .login-trigger {
-        color: #94a3b8;
-        text-decoration: none !important;
+    .card-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .bg-blue-soft { background: rgba(10, 29, 55, 0.1); color: var(--text-blue); }
+    .bg-yellow-soft { background: rgba(255, 193, 7, 0.1); color: var(--text-yellow); }
+    .bg-red-soft { background: rgba(220, 53, 69, 0.1); color: var(--text-red); }
+    .bg-green-soft { background: rgba(25, 135, 84, 0.1); color: var(--text-green); }
+
+    .card-title {
+        font-weight: 800;
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+        color: #1e293b;
+    }
+
+    .card-text {
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+
+    .card-link {
+        font-weight: 700;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+
+    .card-link:hover {
+        opacity: 0.8;
+        padding-left: 5px;
+    }
+
+    /* AUTH BAR */
+    .auth-bar {
+        background: white;
+        padding: 1.5rem 2.5rem;
+        border-radius: 1.5rem;
+        margin-top: 4rem;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .auth-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .auth-title {
+        font-weight: 800;
+        font-size: 1.15rem;
+        color: #1e293b;
+    }
+
+    .auth-subtitle {
+        font-size: 0.9rem;
+    }
+
+    .btn-auth {
+        background: #0047cc;
+        border: none;
         font-weight: 700;
         font-size: 0.9rem;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        padding: 0.75rem 1.5rem;
-        border: 1px solid rgba(148, 163, 184, 0.3);
-        border-radius: 100px;
-        transition: all 0.3s ease;
-        pointer-events: auto;
+        box-shadow: 0 4px 10px rgba(0, 71, 204, 0.3);
+        transition: all 0.3s;
     }
 
-    .login-trigger:hover {
-        color: white;
-        border-color: #6366f1;
-        background: rgba(99, 102, 241, 0.1);
+    .btn-auth:hover {
+        background: #0039a3;
         transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(0, 71, 204, 0.4);
     }
 
-    /* ANIMATIONS */
-    .animate-down {
-        animation: fadeInDown 1s ease-out both;
+    /* FOOTER */
+    .portal-footer {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        z-index: 5;
     }
 
-    @@keyframes fadeInDown {
-        from { opacity: 0; transform: translateY(-30px); }
-        to { opacity: 1; transform: translateY(0); }
+    .wavy-svg {
+        width: 100%;
+        height: 150px;
+        display: block;
+        margin-bottom: -1px;
     }
 
-    .animate-zoom {
-        animation: zoomIn 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    .footer-bottom {
+        background: #0a1d37;
+        padding: 2.5rem 1rem;
+        text-align: center;
+        color: white;
+        font-size: 0.9rem;
     }
 
-    .animate-up {
-        animation: fadeInUp 1s ease-out 0.5s both;
-    }
 
-    .animate-up-delayed {
-        animation: fadeInUp 1s ease-out 0.8s both;
-    }
+    .text-yellow { color: var(--text-yellow) !important; }
+    .text-green { color: var(--text-green) !important; }
+    .text-blue { color: var(--text-blue) !important; }
+    .text-red { color: var(--text-red) !important; }
 
-    .animate-up-delayed-more {
-        animation: fadeInUp 1s ease-out 1.1s both;
-    }
-
-    @@keyframes zoomIn {
-        from { opacity: 0; transform: scale(0.5); }
-        to { opacity: 1; transform: scale(1); }
-    }
-
-    @@keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(40px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    .hover-opacity-100:hover {
-        opacity: 1 !important;
-        transform: translateY(-1px);
+    /* RESPONSIVE */
+    @@media (max-width: 768px) {
+        .portal-title { font-size: 2.5rem; }
+        .auth-bar { padding: 1.5rem; text-align: center; }
+        .auth-text { text-align: center !important; }
+        .auth-action { width: 100%; }
+        .btn-auth { width: 100%; }
     }
 </style>

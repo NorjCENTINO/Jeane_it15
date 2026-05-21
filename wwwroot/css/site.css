@@ -11,7 +11,7 @@
   --premium-warning: #f59e0b;
   --premium-danger: #ef4444;
   --premium-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  --sidebar-width: 280px;
+  --sidebar-width: 240px;
   --sidebar-bg: #0a1d37;
   --sidebar-accent: #ffc107;
   --sidebar-text: #ffffff;
@@ -20,8 +20,18 @@
 
 /* BASE STYLES */
 html {
-  font-size: 16px;
+  font-size: 14px;
   scroll-behavior: smooth;
+}
+@media (min-width: 1200px) {
+  html {
+    font-size: 14.5px;
+  }
+}
+@media (min-width: 1440px) {
+  html {
+    font-size: 15px;
+  }
 }
 
 body {
@@ -65,7 +75,7 @@ body {
   flex: 1;
   min-width: 0; 
   background-color: var(--premium-bg);
-  padding: 1.5rem 2.5rem;
+  padding: 1rem 1.75rem;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
@@ -75,11 +85,11 @@ body {
     background: #ffffff;
     border: 1px solid var(--premium-border);
     border-radius: 1rem;
-    padding: 0.75rem 1.5rem;
+    padding: 0.5rem 1.25rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
     box-shadow: var(--premium-shadow);
 }
 
@@ -107,20 +117,20 @@ body {
 }
 
 .sidebar .brand-section {
-    padding: 2.5rem 1.5rem 1.5rem;
+    padding: 1.5rem 1rem 1rem;
     text-align: center;
     position: relative;
     z-index: 1;
 }
 
 .sidebar .brand-logo {
-    max-width: 200px; /* Significantly increased per user request */
-    margin-bottom: 1rem;
+    max-width: 140px;
+    margin-bottom: 0.75rem;
     filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
 }
 
 .sidebar .brand-title {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 800;
     color: #fff;
     margin-bottom: 0.25rem;
@@ -128,7 +138,7 @@ body {
 }
 
 .sidebar .brand-subtitle {
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     color: var(--sidebar-text-muted);
     font-weight: 500;
     line-height: 1.4;
@@ -137,7 +147,7 @@ body {
 .sidebar .divider {
     height: 1px;
     background: rgba(255, 255, 255, 0.1);
-    margin: 1rem 2rem;
+    margin: 0.75rem 1.25rem;
 }
 
 .sidebar .nav {
@@ -150,14 +160,15 @@ body {
 .sidebar .nav-link {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 0.875rem 1.25rem;
+    gap: 10px;
+    padding: 0.65rem 1rem;
     color: var(--sidebar-text);
     font-weight: 600;
     border-radius: 12px;
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.35rem;
     text-decoration: none;
+    font-size: 0.9rem;
 }
 
 .sidebar .nav-link i {
@@ -208,7 +219,7 @@ body {
   background: var(--premium-card-bg);
   border: 1px solid var(--premium-border);
   border-radius: 1.25rem;
-  padding: 1.75rem;
+  padding: 1.25rem 1.5rem;
   box-shadow: var(--premium-shadow);
 }
 
@@ -216,12 +227,12 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 2.5rem;
+  margin-bottom: 1.5rem;
 }
 
 .bi-title-group h1 {
   font-weight: 800;
-  font-size: 2rem;
+  font-size: 1.75rem;
   letter-spacing: -0.04em;
   margin: 0;
   color: var(--premium-primary);
@@ -238,7 +249,7 @@ body {
     background: #fff;
     border: 1px solid var(--premium-border);
     border-radius: 1rem;
-    overflow: hidden;
+    overflow-x: auto;
     box-shadow: var(--premium-shadow);
 }
 
@@ -249,7 +260,7 @@ body {
 
 .premium-table th {
     background: #f8fafc;
-    padding: 1rem;
+    padding: 0.75rem 1rem;
     font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -259,7 +270,7 @@ body {
 }
 
 .premium-table td {
-    padding: 1rem;
+    padding: 0.75rem 1rem;
     border-bottom: 1px solid var(--premium-border);
     font-size: 0.875rem;
 }
@@ -278,9 +289,10 @@ body {
     color: #fff;
     border: none;
     border-radius: 0.75rem;
-    padding: 0.75rem 1.5rem;
+    padding: 0.5rem 1.25rem;
     font-weight: 600;
     transition: all 0.2s;
+    font-size: 0.9rem;
 }
 
 .btn-premium:hover {
@@ -322,7 +334,7 @@ body {
     background: #ffffff;
     border: 1px solid var(--premium-border);
     border-radius: 1.25rem;
-    padding: 1.75rem;
+    padding: 1.25rem;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     height: 100%;
@@ -330,6 +342,15 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+}
+
+.premium-stat-card .display-5 {
+    font-size: 2.25rem !important;
+    font-weight: 800;
+}
+
+.premium-stat-card .text-uppercase {
+    font-size: 0.7rem !important;
 }
 
 .premium-stat-card:hover {
